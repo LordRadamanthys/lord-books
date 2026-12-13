@@ -20,6 +20,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go vet ./... && go test ./...
+      - run: node web/i18n_check.js
       - run: ./instaladores/empacotar.sh
       - uses: actions/upload-artifact@v4
         with:

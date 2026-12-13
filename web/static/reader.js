@@ -14,13 +14,13 @@
   const aaPanel = el("rd-aa");
 
   const FONTS = [
-    { id: "original", label: "Original do livro", css: "" },
+    { id: "original", label: tr("Original do livro"), css: "" },
     { id: "iowan", label: "Iowan", css: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` },
     { id: "charter", label: "Charter", css: `Charter, "Bitstream Charter", "Sitka Text", Georgia, serif` },
     { id: "palatino", label: "Palatino", css: `Palatino, "Palatino Linotype", "Book Antiqua", serif` },
     { id: "georgia", label: "Georgia", css: `Georgia, "Times New Roman", serif` },
     { id: "athelas", label: "Athelas", css: `Athelas, Georgia, serif` },
-    { id: "sans", label: "Sem serifa", css: `-apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif` },
+    { id: "sans", label: tr("Sem serifa"), css: `-apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif` },
   ];
   const THEME_COLORS = {
     white: { fg: "#1c1c1e", link: "#2f6f71" },
@@ -71,10 +71,10 @@
     let info;
     try {
       const r = await fetch(`/api/books/${bookId}/reader`);
-      if (!r.ok) throw new Error((await r.text()).trim());
+      if (!r.ok) throw new Error(await r.text());
       info = await r.json();
     } catch (err) {
-      alert("Nao foi possivel abrir o livro: " + err.message);
+      alert(tr("Nao foi possivel abrir o livro: {error}", { error: trServer(err.message) }));
       return;
     }
     st.book = info;
@@ -98,7 +98,7 @@
       return;
     }
     if (info.format !== "epub") {
-      showMessage("O leitor abre EPUB e PDF. Este livro esta em " + info.format.toUpperCase() + ".");
+      showMessage(tr("O leitor abre EPUB e PDF. Este livro esta em {format}.", { format: info.format.toUpperCase() }));
       return;
     }
 
@@ -345,7 +345,7 @@
 
   function updateStatus() {
     const pos = currentPosition();
-    el("rd-pageinfo").textContent = `Pág. ${st.page + 1} de ${st.pages}`;
+    el("rd-pageinfo").textContent = tr("Pág. {page} de {pages}", { page: st.page + 1, pages: st.pages });
     el("rd-percent").textContent = Math.round(pos.percent) + "%";
     if (document.activeElement !== scrub) scrub.value = Math.round(pos.percent * 10);
     const label = chapterLabel();
@@ -380,7 +380,7 @@
             return `<li data-n="${n}" data-spine="${si}" data-first="${first ? 1 : 0}" data-level="${Math.min(t.level, 3)}">${esc(t.label)}</li>`;
           })
           .join("")
-      : `<li>Este livro nao tem sumario.</li>`;
+      : `<li>${tr("Este livro nao tem sumario.")}</li>`;
   }
 
   el("rd-toc-list").addEventListener("click", (e) => {

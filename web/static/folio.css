@@ -826,6 +826,11 @@ body {
   border-radius: 4px;
   color: var(--ink);
 }
+.lang-switch { display: flex; height: 28px; overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.lang-switch button { padding: 0 8px; font: inherit; font-size: 11.5px; color: var(--ink-faint); background: none; border: 0; cursor: pointer; }
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] { font-weight: 600; color: var(--ink); background: var(--active); }
+.lang-switch button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .status-bar .theme-toggle { background: var(--card); width: 28px; height: 28px; border-radius: var(--radius); }
 
 /* ─── Modals pick up the theme fonts ─── */

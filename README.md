@@ -1,5 +1,7 @@
 # Lord Books
 
+**Português** · [English](README.en.md)
+
 **Sua biblioteca de e-books em um único programa, direto no navegador.** Organize EPUBs e PDFs,
 leia no computador e envie livros para o seu e-reader por USB ou Wi-Fi.
 
@@ -15,8 +17,8 @@ conta e sem nuvem. Seus livros ficam no seu computador.
 [Privacidade](#privacidade-e-segurança) ·
 [Problemas comuns](#problemas-comuns)
 
-> **Estado do projeto:** versão 0.1, em desenvolvimento. A interface está em português. Antes de
-> testar com uma biblioteca importante, guarde uma cópia dos seus arquivos.
+> **Estado do projeto:** versão 0.1, em desenvolvimento. A interface está em português e em
+> inglês. Antes de testar com uma biblioteca importante, guarde uma cópia dos seus arquivos.
 
 ## Instalação
 
@@ -84,6 +86,7 @@ AZW3 ao enviar livros para um Kindle.
 - Resumo com livros lidos, progresso médio e livros por tag, além de um atalho para continuar a leitura atual
 - Visualização em **capas** ou **lista**, ordenada por data de entrada, título, autor, publicação ou série
 - Tema claro e escuro, com quatro cores de destaque
+- Interface em **português** ou **inglês**: segue o idioma do navegador, e você troca em **PT / EN**, no canto inferior direito
 
 | Modo lista | Tema escuro |
 |---|---|
@@ -244,6 +247,7 @@ lados, de preferência enviado pelo Lord Books.
 
 ```bash
 go test ./...
+node web/i18n_check.js   # confere se todo texto da interface tem tradução
 ```
 
 | Pasta | O que tem |

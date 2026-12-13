@@ -28,7 +28,7 @@ let selectedBook = null;
 let currentFilter = "";
 const tagFilter = new Set(); // ids; books must have all of them
 
-const STATUS = { want: "quero ler", reading: "lendo", read: "lido" };
+const STATUS = { want: tr("quero ler"), reading: tr("lendo"), read: tr("lido") };
 
 // ═══════════════════ Sidebar Nav ═══════════════════
 document.querySelectorAll(".nav-item[data-status]").forEach((btn) => {
@@ -60,7 +60,7 @@ function syncFilters() {
   chips.hidden = !tagFilter.size;
   chips.innerHTML = allTags
     .filter((t) => tagFilter.has(t.id))
-    .map((t) => `<button class="active-tag" type="button" data-tag-id="${t.id}" aria-label="Remover filtro ${esc(t.name)}">${esc(t.name)} <span aria-hidden="true">&times;</span></button>`)
+    .map((t) => `<button class="active-tag" type="button" data-tag-id="${t.id}" aria-label="${esc(tr("Remover filtro {name}", { name: t.name }))}">${esc(t.name)} <span aria-hidden="true">&times;</span></button>`)
     .join("");
 }
 
@@ -93,7 +93,7 @@ function loadCounts() {
       $("#count-want").textContent = s.want;
       $("#count-reading").textContent = s.reading;
       $("#count-read").textContent = s.read;
-      const label = s.total + (s.total === 1 ? " volume" : " volumes");
+      const label = trn(s.total, "{n} volume", "{n} volumes");
       $("#status-info").textContent = label;
       renderSummary(s);
     });
@@ -108,24 +108,24 @@ function renderSummary(s) {
   const formats = Object.entries(s.formats || {}).sort((a, b) => b[1] - a[1]);
   const fmtText = formats.map(([f, n]) => `${f.toUpperCase()} ${n}`).join(" · ");
 
-  $("#brand-sub").textContent = `${s.total} ${s.total === 1 ? "volume" : "volumes"} · ${size}${fmtText ? " · " + fmtText : ""}`;
+  $("#brand-sub").textContent = `${trn(s.total, "{n} volume", "{n} volumes")} · ${size}${fmtText ? " · " + fmtText : ""}`;
   $("#sb-formats").textContent = fmtText;
   $("#sb-size").textContent = size;
-  $("#sum-chip-size").textContent = `${s.total} volumes · ${size}`;
-  $("#sum-chip-reading").textContent = `${s.reading} em leitura`;
+  $("#sum-chip-size").textContent = `${trn(s.total, "{n} volume", "{n} volumes")} · ${size}`;
+  $("#sum-chip-reading").textContent = tr("{n} em leitura", { n: s.reading });
 
   const readPct = s.total ? Math.round((s.read / s.total) * 100) : 0;
   $("#ring-read").style.setProperty("--p", readPct);
   $("#ring-read-value").textContent = readPct + "%";
-  $("#ring-read-meta").textContent = `${s.read} / ${s.total} livros`;
+  $("#ring-read-meta").textContent = tr("{read} / {total} livros", { read: s.read, total: s.total });
 
   const avgRaw = Math.min(100, s.avg_progress || 0);
   const avg = avgRaw > 0 && avgRaw < 10 ? avgRaw.toFixed(1) : String(Math.round(avgRaw));
   $("#ring-progress").style.setProperty("--p", avgRaw.toFixed(1));
   $("#ring-progress-value").textContent = avg + "%";
   $("#ring-progress-sub").textContent = s.reading
-    ? (s.reading === 1 ? "do livro em leitura" : `media dos ${s.reading} livros em leitura`)
-    : "nenhum livro em leitura";
+    ? (s.reading === 1 ? tr("do livro em leitura") : tr("media dos {n} livros em leitura", { n: s.reading }))
+    : tr("nenhum livro em leitura");
 
   renderTagBars();
   renderNowReading(s.current_book);
@@ -137,7 +137,7 @@ function renderTagBars() {
   const el = $("#tag-bars");
   const top = [...allTags].filter((t) => t.count > 0).sort((a, b) => b.count - a.count).slice(0, 5);
   if (top.length === 0) {
-    el.innerHTML = `<span class="bars-empty">Crie tags para ver a distribuicao</span>`;
+    el.innerHTML = `<span class="bars-empty">${tr("Crie tags para ver a distribuicao")}</span>`;
     $("#bars-foot").textContent = "";
     return;
   }
@@ -153,7 +153,7 @@ function renderTagBars() {
     })
     .join("");
   const tagged = allTags.reduce((n, t) => n + t.count, 0);
-  $("#bars-foot").textContent = `${allTags.length} tags · ${tagged} marcacoes`;
+  $("#bars-foot").textContent = tr("{tags} tags · {n} marcacoes", { tags: allTags.length, n: tagged });
 }
 
 let nowBookId = 0;
@@ -173,7 +173,7 @@ function renderNowReading(id) {
         : `<div class="bc-cover-text">${esc(b.title)}</div>`;
       $("#now-format").textContent = [(b.format || "").toUpperCase(), formatSize(b.file_size)].filter(Boolean).join(" · ");
       $("#now-title").textContent = b.title;
-      $("#now-author").textContent = (b.authors || []).join(", ") || "Desconhecido";
+      $("#now-author").textContent = authorNames(b);
       $("#now-progress").textContent = Math.round(b.progress || 0) + "%";
       $("#now-status").textContent = STATUS[b.read_status] || b.read_status;
       $("#now-tags").textContent = (b.tags || []).slice(0, 2).join(", ") || "—";
@@ -198,7 +198,7 @@ function isFiltered() {
 // ═══════════════════ Render ═══════════════════
 function render() {
   updateHomeCards();
-  catalogCount.textContent = books.length + (books.length === 1 ? " volume" : " volumes");
+  catalogCount.textContent = trn(books.length, "{n} volume", "{n} volumes");
   const empty = books.length === 0;
   emptyState.hidden = !empty || isFiltered();
   $("#no-results").hidden = !empty || !isFiltered();
@@ -213,7 +213,7 @@ function render() {
 function renderGrid() {
   grid.innerHTML = books
     .map((b) => {
-      const authors = (b.authors || []).join(", ") || "Desconhecido";
+      const authors = authorNames(b);
       const cover = b.has_cover
         ? `<img src="${coverUrl(b)}" alt="" loading="lazy">`
         : `<div class="bc-cover-text">${esc(b.title)}</div>`;
@@ -226,7 +226,7 @@ function renderGrid() {
       const right = b.series
         ? b.series + (b.series_index ? ` #${b.series_index}` : "")
         : (b.tags || [])[0] || "";
-      const flag = b.id === nowBookId ? `<span class="bc-flag">Atual</span>` : "";
+      const flag = b.id === nowBookId ? `<span class="bc-flag">${tr("Atual")}</span>` : "";
       return `
       <div class="book-card${sel}" data-id="${b.id}">
         ${flag}
@@ -242,7 +242,7 @@ function renderGrid() {
           </div>
         </div>
         <div class="bc-foot">
-          <div class="bc-foot-row"><span>Progresso ${Math.round(pct)}%</span><span>${esc(right)}</span></div>
+          <div class="bc-foot-row"><span>${tr("Progresso {percent}%", { percent: Math.round(pct) })}</span><span>${esc(right)}</span></div>
           <div class="bc-bar"><span style="width:${pct.toFixed(1)}%;--bar:${barColor}"></span></div>
         </div>
       </div>`;
@@ -253,15 +253,15 @@ function renderGrid() {
 function renderList() {
   const header = `<li class="list-header">
     <span></span>
-    <span>Titulo</span>
-    <span>Autor</span>
+    <span>${tr("Titulo")}</span>
+    <span>${tr("Autor")}</span>
     <span>Tags</span>
-    <span>Formato</span>
+    <span>${tr("Formato")}</span>
     <span>Status</span>
   </li>`;
   const rows = books
     .map((b) => {
-      const authors = (b.authors || []).join(", ") || "Desconhecido";
+      const authors = authorNames(b);
       const thumb = b.has_cover
         ? `<img src="${coverUrl(b)}" alt="" loading="lazy">`
         : "";
@@ -355,7 +355,7 @@ function renderTagFilter() {
         <span class="tag-name">${esc(t.name)}</span>
         <span class="tag-count">${counts[t.name] || 0}</span>
       </label>`).join("")
-    : `<p class="tag-filter-empty">${allTags.length ? "Nenhuma tag encontrada" : "Nenhuma tag criada"}</p>`;
+    : `<p class="tag-filter-empty">${allTags.length ? tr("Nenhuma tag encontrada") : tr("Nenhuma tag criada")}</p>`;
   if (focused) tagFilterList.querySelector(`input[value="${focused}"]`)?.focus();
 }
 
@@ -415,10 +415,10 @@ function openInspector(id) {
       const coverEl = $("#inspector-cover");
       coverEl.innerHTML = book.has_cover
         ? `<img src="${coverUrl(book)}" alt="">`
-        : `<span class="no-cover">Sem capa</span>`;
+        : `<span class="no-cover">${tr("Sem capa")}</span>`;
 
       $("#inspector-title").textContent = book.title;
-      $("#inspector-authors").textContent = (book.authors || []).join(", ");
+      $("#inspector-authors").textContent = authorNames(book);
 
       const seriesEl = $("#inspector-series");
       seriesEl.textContent = book.series
@@ -429,12 +429,12 @@ function openInspector(id) {
       const metaEl = $("#inspector-meta");
       metaEl.innerHTML = "";
       const fields = [
-        ["Formato", book.format?.toUpperCase()],
+        [tr("Formato"), book.format?.toUpperCase()],
         ["ISBN", book.isbn],
-        ["Idioma", langName(book.language)],
-        ["Editora", book.publisher],
-        ["Data", formatDate(book.pub_date)],
-        ["Tamanho", formatSize(book.file_size)],
+        [tr("Idioma"), langName(book.language)],
+        [tr("Editora"), book.publisher],
+        [tr("Data"), formatDate(book.pub_date)],
+        [tr("Tamanho"), formatSize(book.file_size)],
       ];
       for (const [label, val] of fields) {
         if (!val) continue;
@@ -458,10 +458,10 @@ function openInspector(id) {
       const readable = ["epub", "pdf"].includes((book.format || "").toLowerCase());
       $("#inspector-read").disabled = !readable;
       $("#inspector-read-label").textContent = !readable
-        ? `Leitura de ${(book.format || "").toUpperCase()} indisponivel`
+        ? tr("Leitura de {format} indisponivel", { format: (book.format || "").toUpperCase() })
         : book.progress > 0.5 && book.progress < 99.5
-          ? `Continuar lendo · ${Math.round(book.progress)}%`
-          : book.progress >= 99.5 ? "Ler de novo" : "Ler";
+          ? tr("Continuar lendo · {percent}%", { percent: Math.round(book.progress) })
+          : book.progress >= 99.5 ? tr("Ler de novo") : tr("Ler");
       inspector.hidden = false;
       setEditMode(false);
       renderInspectorTags();
@@ -509,7 +509,7 @@ function setEditMode(on) {
   editForm.hidden = !on;
   inspectorView.hidden = on;
   editError.hidden = true;
-  $(".inspector-label").textContent = on ? "Editar Livro" : "Detalhes do Livro";
+  $(".inspector-label").textContent = on ? tr("Editar Livro") : tr("Detalhes do Livro");
 }
 
 // Values as the form shows them, so "changed" means the user actually edited the field.
@@ -565,8 +565,8 @@ editForm.addEventListener("submit", (e) => {
     setEditMode(false);
     return;
   }
-  if (body.authors && body.authors.length === 0) return showEditError("Informe ao menos um autor.");
-  if (body.series_index !== undefined && Number.isNaN(body.series_index)) return showEditError("Numero da serie invalido.");
+  if (body.authors && body.authors.length === 0) return showEditError(tr("Informe ao menos um autor."));
+  if (body.series_index !== undefined && Number.isNaN(body.series_index)) return showEditError(tr("Numero da serie invalido."));
 
   const saveBtn = $("#edit-save");
   saveBtn.disabled = true;
@@ -575,7 +575,7 @@ editForm.addEventListener("submit", (e) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then(() => {
       openInspector(selectedBook.id);
       loadBooks();
@@ -595,7 +595,7 @@ $("#edit-cover-file").addEventListener("change", (e) => {
   if (!file || !selectedBook) return;
   const id = selectedBook.id;
   fetch(`/api/books/${id}/cover`, { method: "PUT", body: file })
-    .then((r) => (r.ok ? null : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? null : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then(() => {
       coverVersion[id] = Date.now();
       selectedBook.has_cover = true;
@@ -625,7 +625,7 @@ $("#inspector-status").addEventListener("change", (e) => {
 // ═══════════════════ Delete ═══════════════════
 $("#inspector-delete").addEventListener("click", () => {
   if (!selectedBook) return;
-  if (!confirm(`Remover "${selectedBook.title}"?`)) return;
+  if (!confirm(tr("Remover \"{title}\"?", { title: selectedBook.title }))) return;
   fetch(`/api/books/${selectedBook.id}`, { method: "DELETE" }).then(() => {
     closeInspector();
     loadBooks();
@@ -653,7 +653,7 @@ function uploadFiles(files) {
 
   uploadProgress.hidden = false;
   uploadFill.style.width = "0%";
-  uploadText.textContent = `Importando ${files.length} ${files.length === 1 ? "arquivo" : "arquivos"}...`;
+  uploadText.textContent = trn(files.length, "Importando {n} arquivo...", "Importando {n} arquivos...");
 
   const xhr = new XMLHttpRequest();
   xhr.open("POST", "/api/books/upload");
@@ -662,7 +662,7 @@ function uploadFiles(files) {
     if (e.lengthComputable) {
       const pct = Math.round((e.loaded / e.total) * 100);
       uploadFill.style.width = pct + "%";
-      uploadText.textContent = `Enviando... ${pct}%`;
+      uploadText.textContent = tr("Enviando... {percent}%", { percent: pct });
     }
   });
 
@@ -675,12 +675,12 @@ function uploadFiles(files) {
       const skipped = results.filter((r) => r.skipped).length;
       const errors = results.filter((r) => r.error).length;
       const parts = [];
-      if (added) parts.push(`${added} importado${added > 1 ? "s" : ""}`);
-      if (skipped) parts.push(`${skipped} duplicado${skipped > 1 ? "s" : ""}`);
-      if (errors) parts.push(`${errors} erro${errors > 1 ? "s" : ""}`);
+      if (added) parts.push(trn(added, "{n} importado", "{n} importados"));
+      if (skipped) parts.push(trn(skipped, "{n} duplicado", "{n} duplicados"));
+      if (errors) parts.push(trn(errors, "{n} erro", "{n} erros"));
       uploadText.textContent = parts.join(", ");
     } catch {
-      uploadText.textContent = "Concluido";
+      uploadText.textContent = tr("Concluido");
     }
     setTimeout(() => (uploadProgress.hidden = true), 3000);
     loadBooks();
@@ -688,7 +688,7 @@ function uploadFiles(files) {
   });
 
   xhr.addEventListener("error", () => {
-    uploadText.textContent = "Erro no upload";
+    uploadText.textContent = tr("Erro no upload");
     setTimeout(() => (uploadProgress.hidden = true), 3000);
   });
 
@@ -748,10 +748,16 @@ function esc(s) {
   return d.innerHTML;
 }
 
+// Books without an author are stored under "Desconhecido".
+function authorNames(b) {
+  const list = (b.authors || []).map((a) => (a === "Desconhecido" ? tr("Desconhecido") : a));
+  return list.join(", ") || tr("Desconhecido");
+}
+
 function formatDate(s) {
   if (!s) return "";
   try {
-    return new Date(s).toLocaleDateString("pt-BR", { year: "numeric", month: "short" });
+    return new Date(s).toLocaleDateString(LOCALE, { year: "numeric", month: "short" });
   } catch {
     return s;
   }
@@ -767,7 +773,7 @@ function formatSize(bytes) {
 
 function langName(code) {
   if (!code) return "";
-  const names = { pt: "Portugues", en: "Ingles", es: "Espanhol", fr: "Frances", de: "Alemao", it: "Italiano" };
+  const names = { pt: tr("Portugues"), en: tr("Ingles"), es: tr("Espanhol"), fr: tr("Frances"), de: tr("Alemao"), it: tr("Italiano") };
   return names[code] || code;
 }
 
@@ -786,7 +792,7 @@ function loadTags() {
 
 function renderSidebarTags() {
   if (allTags.length === 0) {
-    sidebarTags.innerHTML = `<div style="padding:4px 12px;font-size:.85rem">Nenhuma tag</div>`;
+    sidebarTags.innerHTML = `<div style="padding:4px 12px;font-size:.85rem">${tr("Nenhuma tag")}</div>`;
     renderTagBars();
     return;
   }
@@ -796,7 +802,7 @@ function renderSidebarTags() {
         <span class="tag-dot"></span>
         <span class="tag-name">${esc(t.name)}</span>
         <span class="tag-count">${t.count}</span>
-        <button class="tag-delete" data-tag-id="${t.id}" aria-label="Remover tag">&times;</button>
+        <button class="tag-delete" data-tag-id="${t.id}" aria-label="${tr("Remover tag")}">&times;</button>
       </div>`)
     .join("");
   renderTagBars();
@@ -815,7 +821,7 @@ function renderSidebarTags() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const tagId = parseInt(btn.dataset.tagId);
-      if (!confirm("Remover esta tag?")) return;
+      if (!confirm(tr("Remover esta tag?"))) return;
       fetch(`/api/tags/${tagId}`, { method: "DELETE" }).then(() => {
         tagFilter.delete(tagId);
         loadTags();
@@ -853,7 +859,7 @@ function renderInspectorTags() {
   if (!selectedBook) return;
   const tags = selectedBook.tags || [];
   if (tags.length === 0) {
-    inspectorTags.innerHTML = `<span class="inspector-tags-empty">Sem tags</span>`;
+    inspectorTags.innerHTML = `<span class="inspector-tags-empty">${tr("Sem tags")}</span>`;
   } else {
     inspectorTags.innerHTML = tags
       .map((name) => {
@@ -861,7 +867,7 @@ function renderInspectorTags() {
         const tagId = tag ? tag.id : 0;
         return `<span class="inspector-tag-chip">
           ${esc(name)}
-          <button class="chip-remove" data-tag-id="${tagId}" aria-label="Remover">&times;</button>
+          <button class="chip-remove" data-tag-id="${tagId}" aria-label="${tr("Remover")}">&times;</button>
         </span>`;
       })
       .join("");
@@ -907,13 +913,13 @@ const metaStatus = $("#meta-status");
 const metaApply = $("#meta-apply");
 
 const META_FIELDS = [
-  ["title", "Titulo"],
-  ["authors", "Autores"],
+  ["title", tr("Titulo")],
+  ["authors", tr("Autores")],
   ["isbn", "ISBN"],
-  ["publisher", "Editora"],
-  ["pub_date", "Data"],
-  ["language", "Idioma"],
-  ["description", "Descricao"],
+  ["publisher", tr("Editora")],
+  ["pub_date", tr("Data")],
+  ["language", tr("Idioma")],
+  ["description", tr("Descricao")],
 ];
 
 let metaResults = [];
@@ -946,7 +952,7 @@ function closeMetaModal() {
   metaResults = [];
   metaSelected = -1;
   metaResultsEl.innerHTML = "";
-  metaCompare.innerHTML = `<p class="meta-placeholder">Selecione um resultado para comparar com os dados atuais.</p>`;
+  metaCompare.innerHTML = `<p class="meta-placeholder">${tr("Selecione um resultado para comparar com os dados atuais.")}</p>`;
   setMetaStatus("");
   metaApply.disabled = true;
 }
@@ -967,30 +973,30 @@ function runMetaSearch() {
   metaApply.disabled = true;
   metaWarnings.hidden = true;
   metaResultsEl.innerHTML = "";
-  metaCompare.innerHTML = `<p class="meta-placeholder">Buscando...</p>`;
-  setMetaStatus("Buscando em Google Books e OpenLibrary...");
+  metaCompare.innerHTML = `<p class="meta-placeholder">${tr("Buscando...")}</p>`;
+  setMetaStatus(tr("Buscando em Google Books e OpenLibrary..."));
 
   fetch("/api/metadata/search?" + params)
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t)))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       if (seq !== metaSeq) return;
       metaResults = data.results || [];
       const warns = data.warnings || [];
       metaWarnings.hidden = warns.length === 0;
-      metaWarnings.textContent = warns.join(" · ");
+      metaWarnings.textContent = warns.map(trServer).join(" · ");
       renderMetaResults();
       if (metaResults.length === 0) {
-        metaCompare.innerHTML = `<p class="meta-placeholder">Nenhum resultado. Tente outro termo.</p>`;
+        metaCompare.innerHTML = `<p class="meta-placeholder">${tr("Nenhum resultado. Tente outro termo.")}</p>`;
         setMetaStatus("");
       } else {
-        setMetaStatus(`${metaResults.length} resultado${metaResults.length > 1 ? "s" : ""}`);
+        setMetaStatus(trn(metaResults.length, "{n} resultado", "{n} resultados"));
         selectMetaResult(0);
       }
     })
     .catch((err) => {
       if (seq !== metaSeq) return;
       metaCompare.innerHTML = "";
-      setMetaStatus("Falha na busca: " + err.message, true);
+      setMetaStatus(tr("Falha na busca: {error}", { error: err.message }), true);
     });
 }
 
@@ -1047,12 +1053,12 @@ function selectMetaResult(i) {
 
   const curCover = b.has_cover
     ? `<img src="${coverUrl(b)}" alt="">`
-    : `<span class="compare-nocover">Sem capa</span>`;
+    : `<span class="compare-nocover">${tr("Sem capa")}</span>`;
   const newCover = c.cover_url
     ? `<img src="${esc(c.cover_url)}" alt="" referrerpolicy="no-referrer">`
-    : `<span class="compare-nocover">Sem capa</span>`;
+    : `<span class="compare-nocover">${tr("Sem capa")}</span>`;
   const coverCheck = c.cover_url
-    ? `<label class="compare-cover-check"><input type="checkbox" data-field="cover" ${b.has_cover ? "" : "checked"}> Usar esta capa</label>`
+    ? `<label class="compare-cover-check"><input type="checkbox" data-field="cover" ${b.has_cover ? "" : "checked"}> ${tr("Usar esta capa")}</label>`
     : "";
 
   const rows = META_FIELDS.map(([field, label]) => {
@@ -1066,20 +1072,20 @@ function selectMetaResult(i) {
       <tr class="${usable ? "" : "cmp-disabled"}">
         <td>${label}</td>
         <td><div${cls}>${esc(metaDisplay(field, cur))}</div></td>
-        <td class="${same && nw ? "cmp-same" : "cmp-new"}"><div${cls}>${same && nw ? "igual" : esc(metaDisplay(field, nw))}</div></td>
-        <td><input type="checkbox" data-field="${field}" ${checked ? "checked" : ""} ${usable ? "" : "disabled"} aria-label="Usar ${label}"></td>
+        <td class="${same && nw ? "cmp-same" : "cmp-new"}"><div${cls}>${same && nw ? tr("igual") : esc(metaDisplay(field, nw))}</div></td>
+        <td><input type="checkbox" data-field="${field}" ${checked ? "checked" : ""} ${usable ? "" : "disabled"} aria-label="${esc(tr("Usar {field}", { field: label }))}"></td>
       </tr>`;
   }).join("");
 
   metaCompare.innerHTML = `
     <div class="compare-covers">
-      <div class="compare-cover">${curCover}<div class="compare-label">Atual</div></div>
+      <div class="compare-cover">${curCover}<div class="compare-label">${tr("Atual")}</div></div>
       <span class="compare-arrow">→</span>
       <div class="compare-cover">${newCover}<div class="compare-label">${esc(c.source)}</div></div>
       ${coverCheck}
     </div>
     <table class="compare-table">
-      <thead><tr><th>Campo</th><th>Atual</th><th>Novo</th><th></th></tr></thead>
+      <thead><tr><th>${tr("Campo")}</th><th>${tr("Atual")}</th><th>${tr("Novo")}</th><th></th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
   updateApplyState();
@@ -1104,13 +1110,13 @@ metaApply.addEventListener("click", () => {
 
   const bookId = selectedBook.id;
   metaApply.disabled = true;
-  setMetaStatus("Aplicando...");
+  setMetaStatus(tr("Aplicando..."));
   fetch(`/api/books/${bookId}/metadata`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t)))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then(() => {
       if (body.cover_url) coverVersion[bookId] = Date.now();
       closeMetaModal();
@@ -1119,7 +1125,7 @@ metaApply.addEventListener("click", () => {
       loadCounts();
     })
     .catch((err) => {
-      setMetaStatus("Falha ao aplicar: " + err.message, true);
+      setMetaStatus(tr("Falha ao aplicar: {error}", { error: err.message }), true);
       updateApplyState();
     });
 });
@@ -1166,24 +1172,24 @@ const browseLabel = calibreBrowse.innerHTML;
 // The server opens the OS folder picker; the browser itself can't expose a folder path.
 calibreBrowse.addEventListener("click", () => {
   calibreBrowse.disabled = true;
-  calibreBrowse.textContent = "Aguardando...";
+  calibreBrowse.textContent = tr("Aguardando...");
   calibrePathWarn.hidden = true;
   fetch("/api/dialog/folder", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ start: calibrePath.value.trim() }),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((res) => {
       if (res.canceled) return;
       calibrePath.value = res.path;
       if (!res.is_calibre) {
-        calibrePathWarn.textContent = "Essa pasta nao tem metadata.db. Escolha a pasta raiz da biblioteca do Calibre.";
+        calibrePathWarn.textContent = tr("Essa pasta nao tem metadata.db. Escolha a pasta raiz da biblioteca do Calibre.");
         calibrePathWarn.hidden = false;
       }
     })
     .catch((err) => {
-      calibrePathWarn.textContent = "Nao foi possivel abrir o seletor: " + err.message + ". Digite o caminho no campo.";
+      calibrePathWarn.textContent = tr("Nao foi possivel abrir o seletor: {error}. Digite o caminho no campo.", { error: err.message });
       calibrePathWarn.hidden = false;
     })
     .finally(() => {
@@ -1197,13 +1203,13 @@ calibreStart.addEventListener("click", () => {
   if (!path) return;
   calibreStart.disabled = true;
   calibreStatus.classList.remove("error");
-  calibreStatus.textContent = "Lendo biblioteca do Calibre...";
+  calibreStatus.textContent = tr("Lendo biblioteca do Calibre...");
   fetch("/api/import/calibre", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ path }),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((p) => {
       showCalibreProgress(p);
       pollCalibre();
@@ -1219,17 +1225,17 @@ function showCalibreProgress(p) {
   calibreProgressEl.hidden = false;
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   calibreFill.style.width = pct + "%";
-  const parts = [`${p.done} de ${p.total}`, `${p.imported} importados`];
-  if (p.skipped) parts.push(`${p.skipped} ja existiam`);
-  if (p.unsupported) parts.push(`${p.unsupported} sem EPUB/PDF`);
-  if (p.errors && p.errors.length) parts.push(`${p.errors.length} com erro`);
+  const parts = [tr("{done} de {total}", p), tr("{n} importados", { n: p.imported })];
+  if (p.skipped) parts.push(tr("{n} ja existiam", { n: p.skipped }));
+  if (p.unsupported) parts.push(tr("{n} sem EPUB/PDF", { n: p.unsupported }));
+  if (p.errors && p.errors.length) parts.push(tr("{n} com erro", { n: p.errors.length }));
   calibreCounts.textContent = parts.join(" · ");
   const errs = p.errors || [];
   calibreErrors.hidden = errs.length === 0;
   calibreErrors.innerHTML = errs.map((e) => `<li>${esc(e)}</li>`).join("");
   calibreStart.disabled = p.running;
   calibreStatus.classList.remove("error");
-  calibreStatus.textContent = p.running ? "Importando..." : p.total ? "Concluido" : "";
+  calibreStatus.textContent = p.running ? tr("Importando...") : p.total ? tr("Concluido") : "";
 }
 
 function pollCalibre() {
@@ -1277,11 +1283,11 @@ const sendState = {
 };
 
 const SEND_RESULT = {
-  sent: "enviado",
-  exists: "ja estava",
-  duplicate: "provavel duplicado",
-  unsupported: "formato incompativel",
-  error: "erro",
+  sent: tr("enviado"),
+  exists: tr("ja estava"),
+  duplicate: tr("provavel duplicado"),
+  unsupported: tr("formato incompativel"),
+  error: tr("erro"),
 };
 
 $("#send-open").addEventListener("click", () => openSendModal([]));
@@ -1320,12 +1326,13 @@ function setSendStatus(text, isError) {
 }
 
 function loadDevices() {
-  sendDeviceList.innerHTML = `<li class="send-empty">Procurando...</li>`;
+  sendDeviceList.innerHTML = `<li class="send-empty">${tr("Procurando...")}</li>`;
   fetch("/api/devices")
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       sendState.devices = data.devices || [];
       sendState.profiles = data.profiles || {};
+      for (const p of Object.values(sendState.profiles)) p.label = trServer(p.label);
       sendState.converter = !!data.converter;
       sendKind.innerHTML = Object.values(sendState.profiles)
         .filter((p) => p.kind !== "wireless")
@@ -1338,15 +1345,15 @@ function loadDevices() {
       selectDevice(sendState.deviceId);
     })
     .catch((err) => {
-      sendDeviceList.innerHTML = `<li class="send-empty">Erro ao listar dispositivos: ${esc(err.message)}</li>`;
+      sendDeviceList.innerHTML = `<li class="send-empty">${esc(tr("Erro ao listar dispositivos: {error}", { error: err.message }))}</li>`;
     });
 }
 
 function renderDevices() {
   if (sendState.devices.length === 0) {
     sendDeviceList.innerHTML = `<li class="send-empty">
-      Nenhum dispositivo encontrado. Conecte o e-reader pelo cabo (ou o cartao SD no leitor) e clique em <strong>Atualizar</strong>.<br><br>
-      Boox e outros leitores Android usam MTP e nao aparecem como disco; Kindles mais novos podem ter o mesmo problema no Mac.
+      ${tr("Nenhum dispositivo encontrado. Conecte o e-reader pelo cabo (ou o cartao SD no leitor) e clique em <strong>Atualizar</strong>.")}<br><br>
+      ${tr("Boox e outros leitores Android usam MTP e nao aparecem como disco; Kindles mais novos podem ter o mesmo problema no Mac.")}
     </li>`;
     return;
   }
@@ -1355,8 +1362,8 @@ function renderDevices() {
       const kind = deviceKind(d);
       const label = (sendState.profiles[kind] || d).label;
       const free = d.total_bytes
-        ? `${formatSize(d.free_bytes)} livres de ${formatSize(d.total_bytes)}`
-        : d.free_bytes ? `${formatSize(d.free_bytes)} livres` : "";
+        ? tr("{free} livres de {total}", { free: formatSize(d.free_bytes), total: formatSize(d.total_bytes) })
+        : d.free_bytes ? tr("{free} livres", { free: formatSize(d.free_bytes) }) : "";
       return `<li class="send-device${d.id === sendState.deviceId ? " selected" : ""}" data-device="${esc(d.id)}">
         <div class="send-device-name">${esc(d.name)}</div>
         <div class="send-device-info">
@@ -1409,7 +1416,7 @@ function selectDevice(id) {
     // A Wi-Fi reader decides where books go and announces its own formats.
     sendKind.closest(".edit-field").hidden = !!d.wireless;
     sendFolder.closest(".edit-field").hidden = !!d.wireless;
-    $("#send-eject").textContent = d.wireless ? "Desconectar" : "Ejetar com seguranca";
+    $("#send-eject").textContent = d.wireless ? tr("Desconectar") : tr("Ejetar com seguranca");
     if (!d.wireless) {
       const kind = deviceKind(d);
       sendKind.value = kind;
@@ -1466,13 +1473,13 @@ function loadDeviceBooks() {
   $("#device-book-count").textContent = "";
   if (!d) {
     $("#device-books-summary").textContent = "";
-    deviceBookList.innerHTML = `<li class="send-empty">Nenhum dispositivo selecionado.</li>`;
+    deviceBookList.innerHTML = `<li class="send-empty">${tr("Nenhum dispositivo selecionado.")}</li>`;
     return;
   }
-  $("#device-books-summary").textContent = `Lendo ${d.name}... (a primeira leitura de um cartao pode levar alguns segundos)`;
+  $("#device-books-summary").textContent = tr("Lendo {name}... (a primeira leitura de um cartao pode levar alguns segundos)", { name: d.name });
   deviceBookList.innerHTML = "";
   fetch("/api/devices/books?" + new URLSearchParams({ device: d.id }))
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       if (seq !== deviceBooks.seq) return;
       deviceBooks.list = data.books || [];
@@ -1480,7 +1487,12 @@ function loadDeviceBooks() {
       const inLib = deviceBooks.list.filter((b) => b.match).length;
       $("#device-book-count").textContent = `(${n})`;
       $("#device-books-summary").textContent =
-        `${n} livro${n === 1 ? "" : "s"} · ${formatSize(data.total_size) || "0 B"} · ${inLib} na biblioteca · ${n - inLib} so no dispositivo`;
+        [
+          trn(n, "{n} livro", "{n} livros"),
+          formatSize(data.total_size) || "0 B",
+          tr("{n} na biblioteca", { n: inLib }),
+          tr("{n} so no dispositivo", { n: n - inLib }),
+        ].join(" · ");
       renderDeviceBooks();
     })
     .catch((err) => {
@@ -1496,22 +1508,22 @@ function renderDeviceBooks() {
   );
   if (rows.length === 0) {
     deviceBookList.innerHTML = deviceBooks.list.length
-      ? `<li class="send-empty">Nenhum livro corresponde ao filtro.</li>`
-      : deviceBooks.loadedFor ? `<li class="send-empty">Nenhum livro (EPUB, PDF, AZW3, MOBI) encontrado neste dispositivo.</li>` : "";
+      ? `<li class="send-empty">${tr("Nenhum livro corresponde ao filtro.")}</li>`
+      : deviceBooks.loadedFor ? `<li class="send-empty">${tr("Nenhum livro (EPUB, PDF, AZW3, MOBI) encontrado neste dispositivo.")}</li>` : "";
     return;
   }
-  const badge = { exact: "na biblioteca", likely: "parecido na biblioteca" };
+  const badge = { exact: tr("na biblioteca"), likely: tr("parecido na biblioteca") };
   deviceBookList.innerHTML = rows
     .map((b) => {
       const fmt = (b.format || "").toLowerCase();
       return `<li class="send-book device-book" data-path="${esc(b.path)}">
-        <input type="checkbox" ${deviceBooks.checked.has(b.path) ? "checked" : ""} aria-label="Selecionar ${esc(b.title)}">
+        <input type="checkbox" ${deviceBooks.checked.has(b.path) ? "checked" : ""} aria-label="${esc(tr("Selecionar {title}", { title: b.title }))}">
         <div class="send-book-text">
           <div class="send-book-title">${esc(b.title)}</div>
           <div class="send-book-author">${esc((b.authors || []).join(", ")) || "&nbsp;"}</div>
           <div class="device-book-path" title="${esc(b.path)}">${esc(b.path)} · ${esc(formatSize(b.size))}</div>
         </div>
-        <span class="lib-badge" data-match="${esc(b.match || "")}">${esc(badge[b.match] || "so no dispositivo")}</span>
+        <span class="lib-badge" data-match="${esc(b.match || "")}">${esc(badge[b.match] || tr("so no dispositivo"))}</span>
         <span class="list-format list-format-${esc(fmt)}">${esc(fmt.toUpperCase())}</span>
       </li>`;
     })
@@ -1551,10 +1563,10 @@ function importable(b) {
 function updateDeviceActions() {
   const sel = selectedDeviceBooks();
   $("#device-delete").disabled = sel.length === 0;
-  $("#device-delete").textContent = sel.length ? `Apagar ${sel.length} do dispositivo` : "Apagar do dispositivo";
+  $("#device-delete").textContent = sel.length ? tr("Apagar {n} do dispositivo", { n: sel.length }) : tr("Apagar do dispositivo");
   const imp = sel.filter(importable).length;
   $("#device-import").disabled = imp === 0;
-  $("#device-import").textContent = imp ? `Trazer ${imp} para a biblioteca` : "Trazer para a biblioteca";
+  $("#device-import").textContent = imp ? tr("Trazer {n} para a biblioteca", { n: imp }) : tr("Trazer para a biblioteca");
 }
 
 function deviceAction(path, paths) {
@@ -1563,23 +1575,31 @@ function deviceAction(path, paths) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ device: d.id, paths }),
-  }).then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))));
+  }).then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))));
+}
+
+function failedText(errors) {
+  return tr("{n} com erro: {error}", { n: errors.length, error: trServer(errors[0].error) });
 }
 
 $("#device-delete").addEventListener("click", () => {
   const d = currentDevice();
   const sel = selectedDeviceBooks();
   if (!d || sel.length === 0) return;
-  const names = sel.slice(0, 10).map((b) => `• ${b.title}`).join("\n") + (sel.length > 10 ? `\n... e mais ${sel.length - 10}` : "");
-  const msg = `Apagar ${sel.length} livro${sel.length > 1 ? "s" : ""} de ${d.name}?\n\n${names}\n\nOs arquivos serao apagados do dispositivo e isso nao pode ser desfeito. A biblioteca nao e alterada.`;
+  const names = sel.slice(0, 10).map((b) => `• ${b.title}`).join("\n") + (sel.length > 10 ? "\n" + tr("... e mais {n}", { n: sel.length - 10 }) : "");
+  const msg = [
+    trn(sel.length, "Apagar {n} livro de {name}?", "Apagar {n} livros de {name}?", { name: d.name }),
+    names,
+    tr("Os arquivos serao apagados do dispositivo e isso nao pode ser desfeito. A biblioteca nao e alterada."),
+  ].join("\n\n");
   if (!confirm(msg)) return;
-  setSendStatus(`Apagando de ${d.name}...`);
+  setSendStatus(tr("Apagando de {name}...", { name: d.name }));
   deviceAction("/api/devices/delete", sel.map((b) => b.path))
     .then((data) => {
       const errors = (data.results || []).filter((r) => r.status === "error");
       const ok = (data.results || []).length - errors.length;
       setSendStatus(
-        `${ok} apagado${ok === 1 ? "" : "s"}` + (errors.length ? ` · ${errors.length} com erro: ${errors[0].error}` : ""),
+        trn(ok, "{n} apagado", "{n} apagados") + (errors.length ? " · " + failedText(errors) : ""),
         errors.length > 0
       );
       deviceBooks.checked.clear();
@@ -1595,16 +1615,16 @@ $("#device-import").addEventListener("click", () => {
   const paths = sel.filter(importable).map((b) => b.path);
   if (!d || paths.length === 0) return;
   const ignored = sel.length - paths.length;
-  setSendStatus(`Copiando ${paths.length} livro${paths.length > 1 ? "s" : ""} de ${d.name}...`);
+  setSendStatus(trn(paths.length, "Copiando {n} livro de {name}...", "Copiando {n} livros de {name}...", { name: d.name }));
   deviceAction("/api/devices/import", paths)
     .then((data) => {
       const res = data.results || [];
       const imported = res.filter((r) => r.status === "imported").length;
       const skipped = res.filter((r) => r.status === "skipped").length + ignored;
       const errors = res.filter((r) => r.status === "error");
-      const parts = [`${imported} importado${imported === 1 ? "" : "s"} para a biblioteca`];
-      if (skipped) parts.push(`${skipped} ja estava${skipped > 1 ? "m" : ""} na biblioteca`);
-      if (errors.length) parts.push(`${errors.length} com erro: ${errors[0].error}`);
+      const parts = [trn(imported, "{n} importado para a biblioteca", "{n} importados para a biblioteca")];
+      if (skipped) parts.push(trn(skipped, "{n} ja estava na biblioteca", "{n} ja estavam na biblioteca"));
+      if (errors.length) parts.push(failedText(errors));
       setSendStatus(parts.join(" · "), errors.length > 0);
       deviceBooks.checked.clear();
       loadDeviceBooks();
@@ -1644,17 +1664,17 @@ function browseTo(path) {
   const d = currentDevice();
   if (!d) return;
   const seq = ++browseSeq;
-  folderList.innerHTML = `<li class="folder-empty">Carregando...</li>`;
+  folderList.innerHTML = `<li class="folder-empty">${tr("Carregando...")}</li>`;
   const params = new URLSearchParams({ device: d.id, path });
   fetch("/api/devices/folders?" + params)
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((res) => {
       if (seq !== browseSeq) return;
       browsePath = res.path;
       renderCrumbs(d);
       folderList.innerHTML = res.folders.length
         ? res.folders.map((f) => `<li class="folder-item" data-name="${esc(f)}">${folderIcon}<span>${esc(f)}</span></li>`).join("")
-        : `<li class="folder-empty">Nenhuma subpasta. Use esta, ou digite um nome novo no campo para criar.</li>`;
+        : `<li class="folder-empty">${tr("Nenhuma subpasta. Use esta, ou digite um nome novo no campo para criar.")}</li>`;
     })
     .catch((err) => {
       if (seq !== browseSeq) return;
@@ -1703,15 +1723,15 @@ function renderProfileInfo() {
   const conv = convertible(p);
   let formats = p ? p.formats.map((f) => f.toUpperCase()).join(", ") : "";
   if (conv.length) formats += ", " + conv.map(([from]) => from.toUpperCase()).join(", ");
-  $("#send-formats").textContent = p ? `Formatos aceitos: ${formats}` : "";
+  $("#send-formats").textContent = p ? tr("Formatos aceitos: {formats}", { formats }) : "";
 
   const note = $("#send-profile-note");
   let text = "";
   if (conv.length) {
-    text = conv.map(([from, to]) => `${from.toUpperCase()} sera convertido para ${to.toUpperCase()} com o Calibre.`).join(" ") +
-      " A primeira conversao de cada livro leva alguns segundos.";
+    text = conv.map(([from, to]) => tr("{from} sera convertido para {to} com o Calibre.", { from: from.toUpperCase(), to: to.toUpperCase() })).join(" ") +
+      " " + tr("A primeira conversao de cada livro leva alguns segundos.");
   } else if (p && p.note) {
-    text = p.note;
+    text = trServer(p.note);
   }
   note.textContent = text;
   note.hidden = !text;
@@ -1734,12 +1754,12 @@ function renderSendBooks() {
       const ok = bookSupported(b);
       const res = sendState.results[b.id];
       let resLabel = res ? SEND_RESULT[res.status] || res.status : "";
-      if (res && res.converted && res.status === "sent") resLabel = "convertido e enviado";
+      if (res && res.converted && res.status === "sent") resLabel = tr("convertido e enviado");
       return `<li class="send-book${ok ? "" : " incompatible"}" data-book="${b.id}">
-        <input type="checkbox" ${sendState.checked.has(b.id) ? "checked" : ""} aria-label="Selecionar ${esc(b.title)}">
+        <input type="checkbox" ${sendState.checked.has(b.id) ? "checked" : ""} aria-label="${esc(tr("Selecionar {title}", { title: b.title }))}">
         <div class="send-book-text">
           <div class="send-book-title">${esc(b.title)}</div>
-          <div class="send-book-author">${esc((b.authors || []).join(", "))}</div>
+          <div class="send-book-author">${esc(authorNames(b))}</div>
         </div>
         <span class="list-format list-format-${esc((b.format || "").toLowerCase())}">${esc((b.format || "").toUpperCase())}</span>
         <span class="send-result" data-status="${res ? esc(res.status) : ""}" title="${esc(resultTip(res))}">${esc(resLabel)}</span>
@@ -1751,9 +1771,9 @@ function renderSendBooks() {
 
 function resultTip(res) {
   if (!res) return "";
-  if (res.error) return res.error;
-  if (res.existing) return `Ja esta no dispositivo em: ${res.existing}`;
-  return res.file ? `Gravado como: ${res.file}` : "";
+  if (res.error) return trServer(res.error);
+  if (res.existing) return tr("Ja esta no dispositivo em: {path}", { path: res.existing });
+  return res.file ? tr("Gravado como: {path}", { path: res.file }) : "";
 }
 
 sendFilter.addEventListener("input", renderSendBooks);
@@ -1781,7 +1801,7 @@ $("#send-none").addEventListener("click", () => {
 function updateSendButton() {
   const n = sendState.checked.size;
   sendGo.disabled = n === 0 || !currentDevice();
-  sendGo.textContent = n ? `Enviar ${n} livro${n > 1 ? "s" : ""}` : "Enviar";
+  sendGo.textContent = n ? trn(n, "Enviar {n} livro", "Enviar {n} livros") : tr("Enviar");
 }
 
 sendGo.addEventListener("click", () => {
@@ -1792,7 +1812,9 @@ sendGo.addEventListener("click", () => {
     const p = currentProfile();
     return sendState.checked.has(b.id) && p && !p.formats.includes((b.format || "").toLowerCase()) && bookSupported(b);
   });
-  setSendStatus(willConvert ? `Convertendo com o Calibre e copiando para ${d.name}...` : `Copiando para ${d.name}...`);
+  setSendStatus(willConvert
+    ? tr("Convertendo com o Calibre e copiando para {name}...", { name: d.name })
+    : tr("Copiando para {name}...", { name: d.name }));
   fetch("/api/devices/send", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -1804,7 +1826,7 @@ sendGo.addEventListener("click", () => {
       force: $("#send-force").checked,
     }),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       const counts = {};
       for (const res of data.results || []) {
@@ -1816,11 +1838,11 @@ sendGo.addEventListener("click", () => {
       renderSendBooks();
       if (counts.sent) loadDeviceBooks();
       const parts = [];
-      if (counts.sent) parts.push(`${counts.sent} enviado${counts.sent > 1 ? "s" : ""}`);
-      if (counts.exists) parts.push(`${counts.exists} ja estava${counts.exists > 1 ? "m" : ""} la`);
-      if (counts.duplicate) parts.push(`${counts.duplicate} provave${counts.duplicate > 1 ? "is" : "l"} duplicado${counts.duplicate > 1 ? "s" : ""} (passe o mouse para ver onde)`);
-      if (counts.unsupported) parts.push(`${counts.unsupported} em formato incompativel`);
-      if (counts.error) parts.push(`${counts.error} com erro`);
+      if (counts.sent) parts.push(trn(counts.sent, "{n} enviado", "{n} enviados"));
+      if (counts.exists) parts.push(trn(counts.exists, "{n} ja estava la", "{n} ja estavam la"));
+      if (counts.duplicate) parts.push(trn(counts.duplicate, "{n} provavel duplicado (passe o mouse para ver onde)", "{n} provaveis duplicados (passe o mouse para ver onde)"));
+      if (counts.unsupported) parts.push(tr("{n} em formato incompativel", { n: counts.unsupported }));
+      if (counts.error) parts.push(tr("{n} com erro", { n: counts.error }));
       setSendStatus(parts.join(" · "), !!counts.error);
     })
     .catch((err) => setSendStatus(err.message, true))
@@ -1830,18 +1852,18 @@ sendGo.addEventListener("click", () => {
 $("#send-eject").addEventListener("click", () => {
   const d = currentDevice();
   if (!d) return;
-  setSendStatus(d.wireless ? `Desconectando ${d.name}...` : `Ejetando ${d.name}...`);
+  setSendStatus(d.wireless ? tr("Desconectando {name}...", { name: d.name }) : tr("Ejetando {name}...", { name: d.name }));
   fetch("/api/devices/eject", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ device: d.id }),
   })
-    .then((r) => (r.ok ? null : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? null : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then(() => {
-      setSendStatus(d.wireless ? `${d.name} foi desconectado.` : `${d.name} pode ser desconectado.`);
+      setSendStatus(d.wireless ? tr("{name} foi desconectado.", { name: d.name }) : tr("{name} pode ser desconectado.", { name: d.name }));
       loadDevices();
     })
-    .catch((err) => setSendStatus("Nao foi possivel ejetar: " + err.message, true));
+    .catch((err) => setSendStatus(tr("Nao foi possivel ejetar: {error}", { error: err.message }), true));
 });
 
 // ═══════════════════ Free books ═══════════════════
@@ -1853,8 +1875,8 @@ const freeStatus = $("#free-status");
 const free = { source: "gutenberg", results: [], seq: 0, added: {} };
 
 const FREE_NOTES = {
-  gutenberg: "Mais de 70 mil livros em dominio publico, inclusive classicos brasileiros e portugueses.",
-  standard: "Classicos em ingles com revisao e diagramacao cuidadosas.",
+  gutenberg: tr("Mais de 70 mil livros em dominio publico, inclusive classicos brasileiros e portugueses."),
+  standard: tr("Classicos em ingles com revisao e diagramacao cuidadosas."),
 };
 
 $("#free-open").addEventListener("click", () => {
@@ -1901,16 +1923,16 @@ function runFreeSearch() {
   const seq = ++free.seq;
   const params = new URLSearchParams({ source: free.source, q });
   if (free.source === "gutenberg" && freeLang.value) params.set("lang", freeLang.value);
-  freeResults.innerHTML = `<li class="free-empty">Buscando...</li>`;
+  freeResults.innerHTML = `<li class="free-empty">${tr("Buscando...")}</li>`;
   setFreeStatus("");
   fetch("/api/free/search?" + params)
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       if (seq !== free.seq) return;
       free.results = data.results || [];
       renderFreeResults();
       const n = free.results.length;
-      setFreeStatus(n ? `${n} resultado${n > 1 ? "s" : ""}` : "");
+      setFreeStatus(n ? trn(n, "{n} resultado", "{n} resultados") : "");
     })
     .catch((err) => {
       if (seq !== free.seq) return;
@@ -1923,14 +1945,14 @@ const LANG_SHORT = { pt: "PT", en: "EN", es: "ES", fr: "FR", de: "DE", it: "IT" 
 
 function renderFreeResults() {
   if (free.results.length === 0) {
-    freeResults.innerHTML = `<li class="free-empty">Nenhum livro encontrado.</li>`;
+    freeResults.innerHTML = `<li class="free-empty">${tr("Nenhum livro encontrado.")}</li>`;
     return;
   }
   freeResults.innerHTML = free.results
     .map((r, i) => {
       const key = r.source + ":" + r.id;
       const state = free.added[key] || "";
-      const label = { done: "Na biblioteca", busy: "Baixando...", error: "Tentar de novo" }[state] || "Adicionar";
+      const label = { done: tr("Na biblioteca"), busy: tr("Baixando..."), error: tr("Tentar de novo") }[state] || tr("Adicionar");
       const langs = (r.languages || []).map((l) => LANG_SHORT[l] || l.toUpperCase()).join(" · ");
       const cover = r.cover_url
         ? `<img src="${esc(r.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:this.closest('li').dataset.title}))">`
@@ -1940,7 +1962,7 @@ function renderFreeResults() {
         <div class="free-info">
           <div class="card-title" title="${esc(r.title)}">${esc(r.title)}</div>
           <div class="card-author">${esc((r.authors || []).join(", "))}</div>
-          <div class="free-meta">${esc(langs)}${r.downloads ? ` · ${r.downloads.toLocaleString("pt-BR")} downloads` : ""}</div>
+          <div class="free-meta">${esc(langs)}${r.downloads ? " · " + tr("{n} downloads", { n: r.downloads.toLocaleString(LOCALE) }) : ""}</div>
         </div>
         <button type="button" class="action-btn free-add" data-state="${state}" ${state === "busy" || state === "done" ? "disabled" : ""}>${label}</button>
       </li>`;
@@ -1955,16 +1977,18 @@ freeResults.addEventListener("click", (e) => {
   const key = r.source + ":" + r.id;
   free.added[key] = "busy";
   renderFreeResults();
-  setFreeStatus(`Baixando "${r.title}"...`);
+  setFreeStatus(tr("Baixando \"{title}\"...", { title: r.title }));
   fetch("/api/free/import", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ source: r.source, id: r.id }),
   })
-    .then((res) => (res.ok ? res.json() : res.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((res) => (res.ok ? res.json() : res.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then((data) => {
       free.added[key] = "done";
-      setFreeStatus(data.status === "skipped" ? `"${r.title}" ja estava na biblioteca.` : `"${r.title}" adicionado a biblioteca.`);
+      setFreeStatus(data.status === "skipped"
+        ? tr("\"{title}\" ja estava na biblioteca.", { title: r.title })
+        : tr("\"{title}\" adicionado a biblioteca.", { title: r.title }));
       loadBooks();
       loadCounts();
       loadTags();
@@ -2003,7 +2027,7 @@ function netRequest(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   })
-    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(t.trim())))))
+    .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
     .then(applyNetwork)
     .catch((err) => {
       netError.textContent = err.message;
@@ -2055,29 +2079,31 @@ syncToggle.addEventListener("click", () => {
 
 function applySync(st) {
   const sy = st.sync;
-  syncToggle.textContent = sy.running ? "Desligar" : "Ligar";
+  syncToggle.textContent = sy.running ? tr("Desligar") : tr("Ligar");
   syncToggle.setAttribute("aria-pressed", String(sy.running));
   for (const input of [syncPort, syncUser, syncPassword]) input.disabled = sy.running;
-  syncPassword.placeholder = st.sync_password ? "senha salva" : "";
+  syncPassword.placeholder = st.sync_password ? tr("senha salva") : "";
 
   const lines = [];
   if (sy.running) {
-    lines.push(`<span class="on">● Ligado. Endereco do servidor:</span>`);
+    lines.push(`<span class="on">● ${tr("Ligado. Endereco do servidor:")}</span>`);
     for (const u of sy.urls || []) lines.push(`<code>${esc(u)}</code>`);
-    if (!sy.urls || sy.urls.length === 0) lines.push(`<span>Nenhuma rede encontrada neste computador.</span>`);
+    if (!sy.urls || sy.urls.length === 0) lines.push(`<span>${tr("Nenhuma rede encontrada neste computador.")}</span>`);
   } else {
-    lines.push(`<span>Desligado</span>`);
+    lines.push(`<span>${tr("Desligado")}</span>`);
   }
   if (sy.last) {
-    const when = new Date(sy.last.timestamp * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-    const what = sy.last.title ? `"${esc(sy.last.title)}"` : "um livro";
-    lines.push(`<span>Ultimo envio: ${what}, ${Math.round(sy.last.percent)}%, de ${esc(sy.last.device)} (${esc(when)})</span>`);
-    if (!sy.last.book_id) lines.push(`<span class="edit-error">Esse livro nao foi reconhecido na biblioteca. Use o mesmo arquivo do Lord Books e o modo Binary no aparelho.</span>`);
+    const when = new Date(sy.last.timestamp * 1000).toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" });
+    const what = sy.last.title ? `"${esc(sy.last.title)}"` : tr("um livro");
+    lines.push(`<span>${tr("Ultimo envio: {what}, {percent}%, de {device} ({when})", {
+      what, percent: Math.round(sy.last.percent), device: esc(sy.last.device), when: esc(when),
+    })}</span>`);
+    if (!sy.last.book_id) lines.push(`<span class="edit-error">${tr("Esse livro nao foi reconhecido na biblioteca. Use o mesmo arquivo do Lord Books e o modo Binary no aparelho.")}</span>`);
   }
   $("#sync-status").innerHTML = lines.join("");
 
   const side = $("#side-sync");
-  side.textContent = sy.running ? `porta ${sy.port}` : "desligado";
+  side.textContent = sy.running ? tr("porta {port}", { port: sy.port }) : tr("desligado");
   side.classList.toggle("on", sy.running);
 
   // A reader just reported a position: refresh the library to show it.
@@ -2111,36 +2137,36 @@ function applyNetwork(st) {
   const addr = (st.addresses || [])[0];
   applySync(st);
 
-  wlToggle.textContent = wl.running ? "Desligar" : "Ligar";
+  wlToggle.textContent = wl.running ? tr("Desligar") : tr("Ligar");
   wlToggle.setAttribute("aria-pressed", String(wl.running));
   $("#wl-steps").hidden = !wl.running || !!wl.device;
-  $("#wl-address").textContent = addr ? `${addr}:${wl.port}` : `porta ${wl.port}`;
+  $("#wl-address").textContent = addr ? `${addr}:${wl.port}` : tr("porta {port}", { port: wl.port });
   const wlLines = [];
   if (!wl.running) {
-    wlLines.push(`<span>Desligado</span>`);
+    wlLines.push(`<span>${tr("Desligado")}</span>`);
   } else if (wl.device) {
-    wlLines.push(`<span class="connected">● Conectado: ${esc(wl.device.name)} (${esc(wl.device.address)})</span>`);
-    wlLines.push(`<span>Envie livros em <strong>Enviar para dispositivo</strong>, escolhendo "${esc(wl.device.name)}".</span>`);
+    wlLines.push(`<span class="connected">● ${tr("Conectado: {name} ({address})", { name: esc(wl.device.name), address: esc(wl.device.address) })}</span>`);
+    wlLines.push(`<span>${tr("Envie livros em <strong>Enviar para dispositivo</strong>, escolhendo \"{name}\".", { name: esc(wl.device.name) })}</span>`);
   } else {
-    wlLines.push(`<span class="on">● Aguardando o aparelho na porta ${wl.port}</span>`);
-    if (!wl.discovery || wl.discovery.length === 0) wlLines.push(`<span>A busca automatica nao esta disponivel; digite o endereco no aparelho.</span>`);
+    wlLines.push(`<span class="on">● ${tr("Aguardando o aparelho na porta {port}", { port: wl.port })}</span>`);
+    if (!wl.discovery || wl.discovery.length === 0) wlLines.push(`<span>${tr("A busca automatica nao esta disponivel; digite o endereco no aparelho.")}</span>`);
   }
-  if (wl.last_error) wlLines.push(`<span class="edit-error">${esc(wl.last_error)}</span>`);
+  if (wl.last_error) wlLines.push(`<span class="edit-error">${esc(trServer(wl.last_error))}</span>`);
   $("#wl-status").innerHTML = wlLines.join("");
 
-  opdsToggle.textContent = op.running ? "Desligar" : "Ligar";
+  opdsToggle.textContent = op.running ? tr("Desligar") : tr("Ligar");
   opdsToggle.setAttribute("aria-pressed", String(op.running));
   opdsPort.disabled = op.running;
   opdsPassword.disabled = op.running;
-  opdsPassword.placeholder = st.opds_password ? "senha salva (digite para trocar)" : "sem senha";
+  opdsPassword.placeholder = st.opds_password ? tr("senha salva (digite para trocar)") : tr("sem senha");
   const opLines = [];
   if (!op.running) {
-    opLines.push(`<span>Desligado</span>`);
+    opLines.push(`<span>${tr("Desligado")}</span>`);
   } else {
-    opLines.push(`<span class="on">● Ligado${op.protected ? " com senha" : " sem senha"}. No aparelho, adicione o catalogo:</span>`);
+    opLines.push(`<span class="on">● ${op.protected ? tr("Ligado com senha. No aparelho, adicione o catalogo:") : tr("Ligado sem senha. No aparelho, adicione o catalogo:")}</span>`);
     for (const u of op.urls || []) opLines.push(`<code>${esc(u)}</code>`);
-    if (!op.urls || op.urls.length === 0) opLines.push(`<span>Nenhuma rede encontrada neste computador.</span>`);
-    else opLines.push(`<span>Digite com <strong>http://</strong> (sem "s").${op.protected ? " Usuario: preencha com qualquer nome (o Xteink so envia a senha se houver usuario). Senha: a que voce definiu." : ""}</span>`);
+    if (!op.urls || op.urls.length === 0) opLines.push(`<span>${tr("Nenhuma rede encontrada neste computador.")}</span>`);
+    else opLines.push(`<span>${tr("Digite com <strong>http://</strong> (sem \"s\").")}${op.protected ? " " + tr("Usuario: preencha com qualquer nome (o Xteink so envia a senha se houver usuario). Senha: a que voce definiu.") : ""}</span>`);
   }
   $("#opds-status").innerHTML = opLines.join("");
 
@@ -2149,18 +2175,18 @@ function applyNetwork(st) {
   const anyOn = wl.running || op.running || sy.running;
   ind.hidden = !anyOn;
   ind.dataset.state = wl.device ? "connected" : "on";
-  ind.textContent = wl.device ? "Conectado" : "Ligado";
+  ind.textContent = wl.device ? tr("Conectado") : tr("Ligado");
   $("#net-off-chip").hidden = anyOn;
   const sideWl = $("#side-wl");
-  sideWl.textContent = wl.device ? wl.device.name : wl.running ? `porta ${wl.port}` : "desligado";
+  sideWl.textContent = wl.device ? wl.device.name : wl.running ? tr("porta {port}", { port: wl.port }) : tr("desligado");
   sideWl.classList.toggle("on", !!wl.running);
   const sideOp = $("#side-opds");
-  sideOp.textContent = op.running ? `porta ${st.opds_port}` : "desligado";
+  sideOp.textContent = op.running ? tr("porta {port}", { port: st.opds_port }) : tr("desligado");
   sideOp.classList.toggle("on", !!op.running);
   $("#side-meter-fill").style.width = ([wl, op, sy].filter((x) => x.running).length / 3) * 100 + "%";
   const wifiText = wl.device
     ? `Wi-Fi: ${wl.device.name}`
-    : anyOn ? `Wi-Fi: ${[wl.running && "Calibre", op.running && "OPDS", sy.running && "Progresso"].filter(Boolean).join(" + ")}` : "Wi-Fi desligado";
+    : anyOn ? `Wi-Fi: ${[wl.running && "Calibre", op.running && "OPDS", sy.running && tr("Progresso")].filter(Boolean).join(" + ")}` : tr("Wi-Fi desligado");
   $("#dp-wifi").textContent = wifiText;
   $("#sb-wifi").textContent = wifiText;
 
@@ -2192,7 +2218,7 @@ function sidebarVisible() {
 function updateSidebarToggle() {
   const open = sidebarVisible();
   sidebarToggle.setAttribute("aria-expanded", String(open));
-  sidebarToggle.setAttribute("aria-label", open ? "Recolher menu lateral" : "Mostrar menu lateral");
+  sidebarToggle.setAttribute("aria-label", open ? tr("Recolher menu lateral") : tr("Mostrar menu lateral"));
   sidebarScrim.hidden = !(narrowScreen.matches && open);
 }
 
@@ -2276,14 +2302,14 @@ $("#top-send").addEventListener("click", () => $("#send-open").click());
 
 // ═══════════════════ Quit ═══════════════════
 $("#quit-app").addEventListener("click", () => {
-  if (!confirm("Encerrar o Lord Books? As conexoes Wi-Fi tambem serao desligadas.")) return;
+  if (!confirm(tr("Encerrar o Lord Books? As conexoes Wi-Fi tambem serao desligadas."))) return;
   fetch("/api/quit", { method: "POST" })
     .then((r) => {
       if (!r.ok) throw new Error();
-      document.body.innerHTML = `<div class="quit-page"><h1>Lord Books encerrado</h1>
-        <p>Pode fechar esta aba. Para voltar, abra o Lord Books de novo.</p></div>`;
+      document.body.innerHTML = `<div class="quit-page"><h1>${tr("Lord Books encerrado")}</h1>
+        <p>${tr("Pode fechar esta aba. Para voltar, abra o Lord Books de novo.")}</p></div>`;
     })
-    .catch(() => showToast("Nao foi possivel encerrar o Lord Books."));
+    .catch(() => showToast(tr("Nao foi possivel encerrar o Lord Books.")));
 });
 
 // ═══════════════════ Toast ═══════════════════
@@ -2314,8 +2340,9 @@ function readDeviceProgress(devs) {
       .then(({ updated }) => {
         if (updated.length === 0) return;
         const list = updated.map((u) => `${u.title} (${Math.round(u.percent)}%)`);
-        const more = list.length > 3 ? ` e mais ${list.length - 3}` : "";
-        showToast(`Progresso lido do ${d.label}: ${list.slice(0, 3).join(", ")}${more}`);
+        let text = list.slice(0, 3).join(", ");
+        if (list.length > 3) text = tr("{title} e mais {n}", { title: text, n: list.length - 3 });
+        showToast(tr("Progresso lido do {device}: {list}", { device: trServer(d.label), list: text }));
         loadBooks();
         loadCounts();
       })
@@ -2331,8 +2358,8 @@ function refreshDevicePill() {
       const devs = data.devices || [];
       readDeviceProgress(devs);
       const d = devs.find((x) => x.kind !== "wireless") || devs[0];
-      $("#dp-device").textContent = d ? d.name : "Nenhum aparelho";
-      $("#dp-space").textContent = d && d.free_bytes ? `${formatSize(d.free_bytes)} livres` : "—";
+      $("#dp-device").textContent = d ? d.name : tr("Nenhum aparelho");
+      $("#dp-space").textContent = d && d.free_bytes ? tr("{free} livres", { free: formatSize(d.free_bytes) }) : "—";
     })
     .catch(() => {});
 }

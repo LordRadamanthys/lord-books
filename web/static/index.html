@@ -260,7 +260,7 @@
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
             </svg>
             <p>Sua biblioteca esta vazia</p>
-            <p class="empty-hint">Arraste EPUBs ou PDFs para ca, ou clique em <strong>Importar</strong></p>
+            <p class="empty-hint" data-i18n="empty-hint">Arraste EPUBs ou PDFs para ca, ou clique em <strong>Importar</strong></p>
           </div>
 
           <div id="books-grid" class="books-grid"></div>
@@ -292,7 +292,7 @@
               <input id="edit-title" type="text" required>
             </label>
             <label class="edit-field">
-              <span>Autores <em>um por linha</em></span>
+              <span data-i18n="edit-authors">Autores <em>um por linha</em></span>
               <textarea id="edit-authors" rows="2"></textarea>
             </label>
             <div class="edit-row">
@@ -407,7 +407,11 @@
       <div class="status-bar-right">
         <span id="sb-wifi" class="dp-warm">Wi-Fi: desligado</span>
         <span class="dp-sep">|</span>
-        <span>Pressione <kbd>Ctrl + \</kbd> para o menu</span>
+        <span data-i18n="menu-hint">Pressione <kbd>Ctrl + \</kbd> para o menu</span>
+        <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma da interface">
+          <button type="button" data-lang="pt" title="Português">PT</button>
+          <button type="button" data-lang="en" title="English">EN</button>
+        </div>
         <button id="theme-toggle" class="theme-toggle" aria-label="Alternar tema"></button>
       </div>
     </footer>
@@ -451,7 +455,7 @@
         </button>
       </div>
       <div class="calibre-body">
-        <p class="calibre-hint">Pasta da biblioteca do Calibre (a que contém o <code>metadata.db</code>). Os arquivos são copiados; o Calibre não é alterado.</p>
+        <p class="calibre-hint" data-i18n="calibre-folder">Pasta da biblioteca do Calibre (a que contém o <code>metadata.db</code>). Os arquivos são copiados; o Calibre não é alterado.</p>
         <div class="calibre-path-row">
           <input id="calibre-path" type="text" class="meta-input calibre-path" placeholder="~/Calibre Library" spellcheck="false">
           <button id="calibre-browse" class="action-btn calibre-browse" type="button">
@@ -534,8 +538,8 @@
           <div id="wl-status" class="net-status"></div>
           <ol id="wl-steps" class="net-steps" hidden>
             <li>Conecte o aparelho na mesma rede Wi-Fi deste computador.</li>
-            <li>No Xteink, abra <strong>Calibre Transfer</strong> (no KOReader: <em>Calibre &rsaquo; Conectar</em>).</li>
-            <li>Se o aparelho pedir o endereco, use <code id="wl-address"></code>.</li>
+            <li data-i18n="wl-step-open">No Xteink, abra <strong>Calibre Transfer</strong> (no KOReader: <em>Calibre &rsaquo; Conectar</em>).</li>
+            <li data-i18n="wl-step-address">Se o aparelho pedir o endereco, use <code id="wl-address"></code>.</li>
           </ol>
         </section>
 
@@ -554,7 +558,7 @@
               <input id="opds-port" type="number" min="1024" max="65535">
             </label>
             <label class="edit-field net-password">
-              <span>Senha <em>opcional, vale para o catalogo</em></span>
+              <span data-i18n="opds-password">Senha <em>opcional, vale para o catalogo</em></span>
               <input id="opds-password" type="password" autocomplete="new-password" placeholder="sem senha">
             </label>
           </div>
@@ -585,9 +589,9 @@
           </div>
           <details class="net-help">
             <summary>Como configurar o aparelho</summary>
-            <p><strong>KOReader</strong> (com um livro aberto): <em>Ferramentas &rsaquo; Progress sync</em>. Em <em>Custom sync server</em>, digite o endereco acima, com <strong>http://</strong>. Depois faca login com este usuario e senha.</p>
-            <p><strong>Xteink com CrossPoint</strong>: <em>Settings &rsaquo; Connectivity &rsaquo; CrossPoint Sync</em>. Preencha usuario, senha e <em>Sync Server URL</em>; em <em>Server Type</em> escolha <strong>KoSync</strong> e em <em>Document Matching</em>, <strong>Binary</strong>. Por fim, <em>Authenticate</em>.</p>
-            <p>Use <strong>Binary</strong> em todos os aparelhos para um continuar de onde o outro parou.</p>
+            <p data-i18n="sync-help-koreader"><strong>KOReader</strong> (com um livro aberto): <em>Ferramentas &rsaquo; Progress sync</em>. Em <em>Custom sync server</em>, digite o endereco acima, com <strong>http://</strong>. Depois faca login com este usuario e senha.</p>
+            <p data-i18n="sync-help-crosspoint"><strong>Xteink com CrossPoint</strong>: <em>Settings &rsaquo; Connectivity &rsaquo; CrossPoint Sync</em>. Preencha usuario, senha e <em>Sync Server URL</em>; em <em>Server Type</em> escolha <strong>KoSync</strong> e em <em>Document Matching</em>, <strong>Binary</strong>. Por fim, <em>Authenticate</em>.</p>
+            <p data-i18n="sync-help-binary">Use <strong>Binary</strong> em todos os aparelhos para um continuar de onde o outro parou.</p>
           </details>
         </section>
         <p id="net-error" class="edit-error" hidden></p>
@@ -623,7 +627,7 @@
               <select id="send-kind"></select>
             </label>
             <div class="edit-field">
-              <label for="send-folder"><span>Pasta no dispositivo <em>vazio = raiz</em></span></label>
+              <label for="send-folder"><span data-i18n="send-folder">Pasta no dispositivo <em>vazio = raiz</em></span></label>
               <div class="send-folder-row">
                 <input id="send-folder" type="text" spellcheck="false">
                 <button id="send-folder-browse" class="action-btn" type="button">Escolher</button>
@@ -774,6 +778,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="reader.js"></script>
 </body>
