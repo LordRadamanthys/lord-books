@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS reading_progress (
 );
 
 -- Last position each document got through KOReader sync. document is the id the reader
--- computes (MD5 of the content or of the file name); book_id is NULL when it is not a
+-- computes (MD5 of the content or of the file name), or "usb:" plus the device's id for a
+-- position read from a connected device; book_id is NULL when it is not a
 -- book of this library, which still lets two readers sync with each other.
 CREATE TABLE IF NOT EXISTS sync_progress (
     document   TEXT PRIMARY KEY,

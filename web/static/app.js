@@ -2173,12 +2173,50 @@ swatches.forEach((s) =>
 
 $("#top-send").addEventListener("click", () => $("#send-open").click());
 
+// ═══════════════════ Toast ═══════════════════
+let toastTimer;
+function showToast(text) {
+  const el = $("#toast");
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 8000);
+}
+
+// ═══════════════════ Progress from a connected device ═══════════════════
+// Each Xteink is read once per connection; unplugging forgets it so the next one counts.
+const progressRead = new Set();
+function readDeviceProgress(devs) {
+  const ids = new Set(devs.map((d) => d.id));
+  for (const id of progressRead) if (!ids.has(id)) progressRead.delete(id);
+  for (const d of devs) {
+    if (d.kind !== "xteink" || progressRead.has(d.id)) continue;
+    progressRead.add(d.id);
+    fetch("/api/devices/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device: d.id }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(({ updated }) => {
+        if (updated.length === 0) return;
+        const list = updated.map((u) => `${u.title} (${Math.round(u.percent)}%)`);
+        const more = list.length > 3 ? ` e mais ${list.length - 3}` : "";
+        showToast(`Progresso lido do ${d.label}: ${list.slice(0, 3).join(", ")}${more}`);
+        loadBooks();
+        loadCounts();
+      })
+      .catch(() => progressRead.delete(d.id)); // try again on the next check
+  }
+}
+
 // ═══════════════════ Device pill ═══════════════════
 function refreshDevicePill() {
   fetch("/api/devices")
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((data) => {
       const devs = data.devices || [];
+      readDeviceProgress(devs);
       const d = devs.find((x) => x.kind !== "wireless") || devs[0];
       $("#dp-device").textContent = d ? d.name : "Nenhum aparelho";
       $("#dp-space").textContent = d && d.free_bytes ? `${formatSize(d.free_bytes)} livres` : "—";
@@ -2186,6 +2224,7 @@ function refreshDevicePill() {
     .catch(() => {});
 }
 refreshDevicePill();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDevicePill(); });
 setInterval(() => { if (!document.hidden) refreshDevicePill(); }, 15000);
 
 // ═══════════════════ Init ═══════════════════

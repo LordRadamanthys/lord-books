@@ -830,3 +830,21 @@ body {
 .net-help { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
 .net-help summary { cursor: pointer; color: var(--primary); font-weight: 500; }
 .net-help p { margin-top: 8px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 300;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 12px 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--primary-line);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(40, 30, 15, .18);
+}
+.toast[hidden] { display: none; }

@@ -24,9 +24,10 @@ func (d *DB) GetSyncPosition(ctx context.Context, document string) (*SyncPositio
 	return scanSync(d.conn.QueryRowContext(ctx, syncCols+` WHERE document = ?`, document))
 }
 
-// LastSync returns the most recent position received, or nil.
+// LastSync returns the most recent position received over Wi-Fi, or nil. Positions read
+// from a connected device ("usb:" documents) are not included.
 func (d *DB) LastSync(ctx context.Context) (*SyncPosition, error) {
-	return scanSync(d.conn.QueryRowContext(ctx, syncCols+` ORDER BY timestamp DESC, rowid DESC LIMIT 1`))
+	return scanSync(d.conn.QueryRowContext(ctx, syncCols+` WHERE document NOT LIKE 'usb:%' ORDER BY timestamp DESC, rowid DESC LIMIT 1`))
 }
 
 const syncCols = `SELECT document, COALESCE(book_id, 0), progress, percentage, device, device_id, title, timestamp FROM sync_progress`
@@ -64,10 +65,10 @@ func (d *DB) SaveSyncPosition(ctx context.Context, p SyncPosition, local Progres
 	}
 	if p.BookID > 0 {
 		if _, err := tx.ExecContext(ctx, `INSERT INTO reading_progress(book_id, spine, fraction, percent, updated)
-			VALUES(?, ?, ?, ?, datetime('now'))
+			VALUES(?, ?, ?, ?, datetime(?, 'unixepoch'))
 			ON CONFLICT(book_id) DO UPDATE SET spine = excluded.spine, fraction = excluded.fraction,
 				percent = excluded.percent, updated = excluded.updated`,
-			p.BookID, local.Spine, local.Fraction, local.Percent); err != nil {
+			p.BookID, local.Spine, local.Fraction, local.Percent, p.Timestamp); err != nil {
 			return err
 		}
 		status, from := "", ""

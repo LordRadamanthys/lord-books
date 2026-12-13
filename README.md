@@ -23,6 +23,9 @@ sincronização do KOReader (protocolo *kosync*). O KOReader e o CrossPoint (Xte
 a posição de leitura, que atualiza a % e o status do livro. Use **Binary** como forma de
 identificar os livros no aparelho.
 
+No **Xteink** com o firmware Licorice, o progresso também é lido do cartão quando o aparelho
+é conectado por USB (somente leitura).
+
 ## Roadmap do MVP
 1. Biblioteca: importar livros, SQLite, busca e filtros
 2. Metadados e capas: OPF do EPUB, Google Books / Open Library
