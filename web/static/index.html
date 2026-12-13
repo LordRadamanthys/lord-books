@@ -64,7 +64,19 @@
         </div>
         <div class="search-wrap">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="search" type="search" placeholder="Buscar livros, autores, tags...">
+          <input id="search" type="search" placeholder="Buscar titulo ou autor...">
+          <button id="tag-filter-btn" class="tag-filter-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tag-filter" aria-label="Filtrar por tags" title="Filtrar por tags">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>
+            <span class="tag-filter-label">Tags</span><span id="tag-filter-n" class="tag-filter-n" hidden></span>
+          </button>
+          <div id="tag-filter" class="tag-filter" role="dialog" aria-label="Filtrar por tags" hidden>
+            <input id="tag-filter-q" type="search" class="meta-input" placeholder="Procurar tag..." aria-label="Procurar tag">
+            <div id="tag-filter-list" class="tag-filter-list"></div>
+            <div class="tag-filter-foot">
+              <span>Livros com todas as tags marcadas</span>
+              <button id="tag-filter-clear" class="link-btn" type="button">Limpar</button>
+            </div>
+          </div>
         </div>
         <button id="top-send" class="btn btn-outline" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>
@@ -236,6 +248,11 @@
               <button id="view-grid" class="view-btn active">Capas</button>
               <button id="view-list" class="view-btn">Lista</button>
             </div>
+          </div>
+          <div id="active-tags" class="active-tags" hidden></div>
+          <div id="no-results" class="empty-state" hidden>
+            <p>Nenhum livro encontrado</p>
+            <button id="clear-filters" class="btn btn-outline" type="button">Limpar busca e filtros</button>
           </div>
           <div id="empty-state" class="empty-state" hidden>
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">

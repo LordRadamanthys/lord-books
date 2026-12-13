@@ -26,36 +26,62 @@ let allTags = [];
 let viewMode = "grid";
 let selectedBook = null;
 let currentFilter = "";
-let currentTagFilter = 0;
+const tagFilter = new Set(); // ids; books must have all of them
 
 const STATUS = { want: "quero ler", reading: "lendo", read: "lido" };
 
 // ═══════════════════ Sidebar Nav ═══════════════════
 document.querySelectorAll(".nav-item[data-status]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item[data-status]").forEach((b) => b.classList.remove("active"));
-    sidebarTags.querySelectorAll(".sidebar-tag").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
     currentFilter = btn.dataset.status;
-    currentTagFilter = 0;
-    loadBooks();
+    if (!currentFilter) tagFilter.clear(); // "Todos os livros"
+    filtersChanged();
   });
 });
 
+// Shows the current status and tag filters everywhere they appear, then reloads the list.
+function filtersChanged() {
+  syncFilters();
+  loadBooks();
+}
+
+function syncFilters() {
+  document.querySelectorAll(".nav-item[data-status]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.status === currentFilter && !(currentFilter === "" && tagFilter.size)));
+  sidebarTags.querySelectorAll(".sidebar-tag").forEach((b) =>
+    b.classList.toggle("active", tagFilter.has(parseInt(b.dataset.tagId))));
+
+  const n = $("#tag-filter-n");
+  n.textContent = tagFilter.size;
+  n.hidden = !tagFilter.size;
+  $("#tag-filter-clear").hidden = !tagFilter.size;
+
+  const chips = $("#active-tags");
+  chips.hidden = !tagFilter.size;
+  chips.innerHTML = allTags
+    .filter((t) => tagFilter.has(t.id))
+    .map((t) => `<button class="active-tag" type="button" data-tag-id="${t.id}" aria-label="Remover filtro ${esc(t.name)}">${esc(t.name)} <span aria-hidden="true">&times;</span></button>`)
+    .join("");
+}
+
 // ═══════════════════ Fetch ═══════════════════
+let loadSeq = 0;
 function loadBooks() {
+  const seq = ++loadSeq;
   const params = new URLSearchParams();
   const q = searchEl.value.trim();
   if (q) params.set("q", q);
   if (currentFilter) params.set("status", currentFilter);
-  if (currentTagFilter) params.set("tag_id", currentTagFilter);
+  tagFilter.forEach((id) => params.append("tag_id", id));
   params.set("sort", sortSelect.value);
 
   fetch("/api/books?" + params)
     .then((r) => r.json())
     .then((data) => {
+      if (seq !== loadSeq) return; // a newer search is on its way
       books = data.books || [];
       render();
+      renderTagFilter();
     });
 }
 
@@ -162,7 +188,11 @@ $("#now-cover").addEventListener("click", () => nowBookId && openInspector(nowBo
 
 // The overview cards only show on the plain "Todos" view.
 function updateHomeCards() {
-  $("#home-cards").hidden = !!(currentFilter || currentTagFilter || searchEl.value.trim());
+  $("#home-cards").hidden = isFiltered();
+}
+
+function isFiltered() {
+  return !!(currentFilter || tagFilter.size || searchEl.value.trim());
 }
 
 // ═══════════════════ Render ═══════════════════
@@ -170,7 +200,8 @@ function render() {
   updateHomeCards();
   catalogCount.textContent = books.length + (books.length === 1 ? " volume" : " volumes");
   const empty = books.length === 0;
-  emptyState.hidden = !empty;
+  emptyState.hidden = !empty || isFiltered();
+  $("#no-results").hidden = !empty || !isFiltered();
   grid.hidden = empty || viewMode !== "grid";
   listEl.hidden = empty || viewMode !== "list";
 
@@ -285,6 +316,78 @@ searchEl.addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(loadBooks, 250);
 });
+$("#clear-filters").addEventListener("click", () => {
+  searchEl.value = "";
+  currentFilter = "";
+  tagFilter.clear();
+  filtersChanged();
+});
+
+// ═══════════════════ Tag filter (next to the search) ═══════════════════
+const tagFilterBtn = $("#tag-filter-btn");
+const tagFilterBox = $("#tag-filter");
+const tagFilterQ = $("#tag-filter-q");
+const tagFilterList = $("#tag-filter-list");
+const foldText = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+function showTagFilter(open) {
+  if (open === !tagFilterBox.hidden) return;
+  tagFilterBox.hidden = !open;
+  tagFilterBtn.setAttribute("aria-expanded", open);
+  if (!open) return;
+  tagFilterQ.value = "";
+  renderTagFilter();
+  tagFilterQ.focus();
+}
+
+// Offers only the tags found in the books on screen, so adding one never leaves an empty list.
+function renderTagFilter() {
+  if (tagFilterBox.hidden) return;
+  const counts = {};
+  books.forEach((b) => (b.tags || []).forEach((t) => (counts[t] = (counts[t] || 0) + 1)));
+  const q = foldText(tagFilterQ.value.trim());
+  const shown = allTags.filter((t) => (counts[t.name] || tagFilter.has(t.id)) && foldText(t.name).includes(q));
+  const focused = document.activeElement?.closest?.("#tag-filter-list input")?.value;
+  tagFilterList.innerHTML = shown.length
+    ? shown.map((t) => `
+      <label class="tag-option">
+        <input type="checkbox" value="${t.id}"${tagFilter.has(t.id) ? " checked" : ""}>
+        <span class="tag-name">${esc(t.name)}</span>
+        <span class="tag-count">${counts[t.name] || 0}</span>
+      </label>`).join("")
+    : `<p class="tag-filter-empty">${allTags.length ? "Nenhuma tag encontrada" : "Nenhuma tag criada"}</p>`;
+  if (focused) tagFilterList.querySelector(`input[value="${focused}"]`)?.focus();
+}
+
+tagFilterBtn.addEventListener("click", () => showTagFilter(tagFilterBox.hidden));
+tagFilterQ.addEventListener("input", renderTagFilter);
+tagFilterList.addEventListener("change", (e) => {
+  const id = parseInt(e.target.value);
+  e.target.checked ? tagFilter.add(id) : tagFilter.delete(id);
+  filtersChanged();
+});
+$("#tag-filter-clear").addEventListener("click", () => {
+  tagFilter.clear();
+  tagFilterQ.focus();
+  filtersChanged();
+});
+$("#active-tags").addEventListener("click", (e) => {
+  const chip = e.target.closest(".active-tag");
+  if (!chip) return;
+  tagFilter.delete(parseInt(chip.dataset.tagId));
+  filtersChanged();
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#tag-filter, #tag-filter-btn")) showTagFilter(false);
+});
+// Capture: Escape closes only this box, not the panel behind it.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || tagFilterBox.hidden) return;
+  e.stopPropagation();
+  e.preventDefault();
+  showTagFilter(false);
+  tagFilterBtn.focus();
+}, true);
 
 // ═══════════════════ Inspector ═══════════════════
 document.addEventListener("click", (e) => {
@@ -675,6 +778,8 @@ function loadTags() {
     .then((tags) => {
       allTags = tags || [];
       renderSidebarTags();
+      syncFilters();
+      renderTagFilter();
       renderTagSuggestions();
     });
 }
@@ -687,7 +792,7 @@ function renderSidebarTags() {
   }
   sidebarTags.innerHTML = allTags
     .map((t) => `
-      <div class="sidebar-tag${currentTagFilter === t.id ? ' active' : ''}" data-tag-id="${t.id}">
+      <div class="sidebar-tag" data-tag-id="${t.id}">
         <span class="tag-dot"></span>
         <span class="tag-name">${esc(t.name)}</span>
         <span class="tag-count">${t.count}</span>
@@ -699,12 +804,10 @@ function renderSidebarTags() {
   sidebarTags.querySelectorAll(".sidebar-tag").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       if (e.target.closest(".tag-delete")) return;
-      document.querySelectorAll(".nav-item[data-status]").forEach((b) => b.classList.remove("active"));
-      sidebarTags.querySelectorAll(".sidebar-tag").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentTagFilter = parseInt(btn.dataset.tagId);
+      tagFilter.clear();
+      tagFilter.add(parseInt(btn.dataset.tagId));
       currentFilter = "";
-      loadBooks();
+      filtersChanged();
     });
   });
 
@@ -714,10 +817,7 @@ function renderSidebarTags() {
       const tagId = parseInt(btn.dataset.tagId);
       if (!confirm("Remover esta tag?")) return;
       fetch(`/api/tags/${tagId}`, { method: "DELETE" }).then(() => {
-        if (currentTagFilter === tagId) {
-          currentTagFilter = 0;
-          document.querySelector('.nav-item[data-status=""]').classList.add("active");
-        }
+        tagFilter.delete(tagId);
         loadTags();
         loadBooks();
       });
@@ -773,6 +873,7 @@ function renderInspectorTags() {
         fetch(`/api/books/${selectedBook.id}/tags/${tagId}`, { method: "DELETE" }).then(() => {
           openInspector(selectedBook.id);
           loadTags();
+          loadBooks();
         });
       });
     });

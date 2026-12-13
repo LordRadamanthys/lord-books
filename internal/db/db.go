@@ -60,7 +60,7 @@ type ListFilter struct {
 	ReadStatus string
 	AuthorID   int
 	SeriesID   int
-	TagID      int
+	TagIDs     []int // books must have all of them
 	Sort       string
 	Limit      int // 0 = no limit
 	Offset     int
@@ -95,9 +95,9 @@ func (d *DB) ListBooks(ctx context.Context, f ListFilter) ([]Book, int, error) {
 		where = append(where, "b.series_id = ?")
 		args = append(args, f.SeriesID)
 	}
-	if f.TagID > 0 {
-		where = append(where, "bt.tag_id = ?")
-		args = append(args, f.TagID)
+	for _, id := range f.TagIDs {
+		where = append(where, "EXISTS (SELECT 1 FROM book_tags bt WHERE bt.book_id = b.id AND bt.tag_id = ?)")
+		args = append(args, id)
 	}
 
 	w := strings.Join(where, " AND ")
@@ -105,7 +105,6 @@ func (d *DB) ListBooks(ctx context.Context, f ListFilter) ([]Book, int, error) {
 	countQ := `SELECT COUNT(DISTINCT b.id) FROM books b
 		LEFT JOIN book_authors ba ON ba.book_id = b.id
 		LEFT JOIN authors a ON a.id = ba.author_id
-		LEFT JOIN book_tags bt ON bt.book_id = b.id
 		WHERE ` + w
 
 	var total int
@@ -130,7 +129,6 @@ func (d *DB) ListBooks(ctx context.Context, f ListFilter) ([]Book, int, error) {
 		LEFT JOIN authors a ON a.id = ba.author_id
 		LEFT JOIN series s ON s.id = b.series_id
 		LEFT JOIN reading_progress rp ON rp.book_id = b.id
-		LEFT JOIN book_tags bt ON bt.book_id = b.id
 		WHERE ` + w + `
 		ORDER BY ` + order + `
 		LIMIT ? OFFSET ?`

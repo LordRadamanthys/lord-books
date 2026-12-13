@@ -95,6 +95,7 @@ AZW3 ao enviar livros para um Kindle.
 
 - Busca por título ou autor
 - Tags livres, com filtro por tag na barra lateral
+- Botão **Tags** no campo de busca: marque uma ou mais tags para ver os livros que têm todas elas, junto com a busca e o status
 - Status **Quero ler**, **Lendo** e **Lido**
 
 ### Edição e metadados

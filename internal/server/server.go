@@ -104,14 +104,19 @@ func (s *server) listBooks(w http.ResponseWriter, r *http.Request) {
 	offset, _ := strconv.Atoi(q.Get("offset"))
 	authorID, _ := strconv.Atoi(q.Get("author_id"))
 	seriesID, _ := strconv.Atoi(q.Get("series_id"))
-	tagID, _ := strconv.Atoi(q.Get("tag_id"))
+	var tagIDs []int
+	for _, v := range q["tag_id"] { // repeated: books with all the tags
+		if id, err := strconv.Atoi(v); err == nil && id > 0 {
+			tagIDs = append(tagIDs, id)
+		}
+	}
 
 	books, total, err := s.db.ListBooks(r.Context(), db.ListFilter{
 		Query:      q.Get("q"),
 		ReadStatus: q.Get("status"),
 		AuthorID:   authorID,
 		SeriesID:   seriesID,
-		TagID:      tagID,
+		TagIDs:     tagIDs,
 		Sort:       q.Get("sort"),
 		Limit:      limit,
 		Offset:     offset,

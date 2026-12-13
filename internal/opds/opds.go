@@ -317,7 +317,7 @@ func (s *Server) bySeries(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) byTag(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.Atoi(r.PathValue("id"))
-	s.bookFeed(w, r, "tag-"+strconv.Itoa(id), s.nameOf(r, "tags", id), db.ListFilter{TagID: id, Sort: "title"})
+	s.bookFeed(w, r, "tag-"+strconv.Itoa(id), s.nameOf(r, "tags", id), db.ListFilter{TagIDs: []int{id}, Sort: "title"})
 }
 
 func (s *Server) nameOf(r *http.Request, kind string, id int) string {
