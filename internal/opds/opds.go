@@ -457,7 +457,7 @@ func bookEntry(b db.Book) entry {
 		mt = "application/octet-stream"
 	}
 	// The file name in the URL lets readers that ignore Content-Disposition save it sensibly.
-	fileName := url.PathEscape(safeName(b.Title) + "." + b.Format)
+	fileName := url.PathEscape(FileName(b.Title, b.Format))
 	e.Links = append(e.Links, link{Rel: relAcquire, Href: fmt.Sprintf("/opds/books/%d/file?name=%s", b.ID, fileName), Type: mt, Title: strings.ToUpper(b.Format)})
 	if b.HasCover {
 		cover := fmt.Sprintf("/opds/books/%d/cover", b.ID)
@@ -480,7 +480,7 @@ func (s *Server) file(w http.ResponseWriter, r *http.Request) {
 	if mt := mimeTypes[b.Format]; mt != "" {
 		w.Header().Set("Content-Type", mt)
 	}
-	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": safeName(b.Title) + "." + b.Format}))
+	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": FileName(b.Title, b.Format)}))
 	http.ServeFile(w, r, b.FilePath)
 }
 
@@ -506,6 +506,9 @@ func atomTime(s string) string {
 	}
 	return time.Now().UTC().Format(time.RFC3339)
 }
+
+// FileName is the name the catalog suggests for a download.
+func FileName(title, format string) string { return safeName(title) + "." + format }
 
 func safeName(s string) string {
 	s = strings.Map(func(r rune) rune {

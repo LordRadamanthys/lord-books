@@ -1931,12 +1931,73 @@ opdsToggle.addEventListener("click", () => {
   });
 });
 
+const syncToggle = $("#sync-toggle");
+const syncPort = $("#sync-port");
+const syncUser = $("#sync-user");
+const syncPassword = $("#sync-password");
+
+syncToggle.addEventListener("click", () => {
+  const on = !(net.status && net.status.sync.running);
+  const body = { on };
+  if (on) {
+    body.port = parseInt(syncPort.value) || 0;
+    body.user = syncUser.value;
+    // An empty field keeps the saved password; typing replaces it.
+    body.password = syncPassword.value;
+  }
+  syncToggle.disabled = true;
+  netRequest("/api/network/sync", body).finally(() => {
+    syncToggle.disabled = false;
+    if (net.status && net.status.sync.running === on) syncPassword.value = "";
+  });
+});
+
+function applySync(st) {
+  const sy = st.sync;
+  syncToggle.textContent = sy.running ? "Desligar" : "Ligar";
+  syncToggle.setAttribute("aria-pressed", String(sy.running));
+  for (const input of [syncPort, syncUser, syncPassword]) input.disabled = sy.running;
+  syncPassword.placeholder = st.sync_password ? "senha salva" : "";
+
+  const lines = [];
+  if (sy.running) {
+    lines.push(`<span class="on">● Ligado. Endereco do servidor:</span>`);
+    for (const u of sy.urls || []) lines.push(`<code>${esc(u)}</code>`);
+    if (!sy.urls || sy.urls.length === 0) lines.push(`<span>Nenhuma rede encontrada neste computador.</span>`);
+  } else {
+    lines.push(`<span>Desligado</span>`);
+  }
+  if (sy.last) {
+    const when = new Date(sy.last.timestamp * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    const what = sy.last.title ? `"${esc(sy.last.title)}"` : "um livro";
+    lines.push(`<span>Ultimo envio: ${what}, ${Math.round(sy.last.percent)}%, de ${esc(sy.last.device)} (${esc(when)})</span>`);
+    if (!sy.last.book_id) lines.push(`<span class="edit-error">Esse livro nao foi reconhecido na biblioteca. Use o mesmo arquivo do Lord Books e o modo Binary no aparelho.</span>`);
+  }
+  $("#sync-status").innerHTML = lines.join("");
+
+  const side = $("#side-sync");
+  side.textContent = sy.running ? `porta ${sy.port}` : "desligado";
+  side.classList.toggle("on", sy.running);
+
+  // A reader just reported a position: refresh the library to show it.
+  const stamp = sy.last ? `${sy.last.timestamp}/${sy.last.book_id}/${sy.last.percent}` : "";
+  if (net.syncStamp !== undefined && net.syncStamp !== stamp) {
+    loadBooks();
+    loadCounts();
+  }
+  net.syncStamp = stamp;
+}
+
 function refreshNetwork(fillForm) {
   return fetch("/api/network")
     .then((r) => r.json())
     .then((st) => {
       applyNetwork(st);
-      if (fillForm) opdsPort.value = st.opds_port;
+      if (fillForm) {
+        opdsPort.value = st.opds_port;
+        syncPort.value = st.sync_port;
+        syncUser.value = st.sync_user;
+      }
     })
     .catch(() => {});
 }
@@ -1945,7 +2006,9 @@ function applyNetwork(st) {
   net.status = st;
   const wl = st.wireless;
   const op = st.opds;
+  const sy = st.sync;
   const addr = (st.addresses || [])[0];
+  applySync(st);
 
   wlToggle.textContent = wl.running ? "Desligar" : "Ligar";
   wlToggle.setAttribute("aria-pressed", String(wl.running));
@@ -1982,7 +2045,7 @@ function applyNetwork(st) {
 
   // Sidebar indicator: on while any service runs, green when a reader is connected.
   const ind = $("#net-indicator");
-  const anyOn = wl.running || op.running;
+  const anyOn = wl.running || op.running || sy.running;
   ind.hidden = !anyOn;
   ind.dataset.state = wl.device ? "connected" : "on";
   ind.textContent = wl.device ? "Conectado" : "Ligado";
@@ -1993,10 +2056,10 @@ function applyNetwork(st) {
   const sideOp = $("#side-opds");
   sideOp.textContent = op.running ? `porta ${st.opds_port}` : "desligado";
   sideOp.classList.toggle("on", !!op.running);
-  $("#side-meter-fill").style.width = ((wl.running ? 50 : 0) + (op.running ? 50 : 0)) + "%";
+  $("#side-meter-fill").style.width = ([wl, op, sy].filter((x) => x.running).length / 3) * 100 + "%";
   const wifiText = wl.device
     ? `Wi-Fi: ${wl.device.name}`
-    : anyOn ? `Wi-Fi: ${[wl.running && "Calibre", op.running && "OPDS"].filter(Boolean).join(" + ")}` : "Wi-Fi desligado";
+    : anyOn ? `Wi-Fi: ${[wl.running && "Calibre", op.running && "OPDS", sy.running && "Progresso"].filter(Boolean).join(" + ")}` : "Wi-Fi desligado";
   $("#dp-wifi").textContent = wifiText;
   $("#sb-wifi").textContent = wifiText;
 
@@ -2005,7 +2068,7 @@ function applyNetwork(st) {
     net.wifiConnected = connected;
     if (!sendModal.hidden) loadDevices();
   }
-  scheduleNetworkPoll(wl.running || op.running);
+  scheduleNetworkPoll(anyOn);
 }
 
 function scheduleNetworkPoll(active) {

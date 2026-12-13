@@ -826,3 +826,7 @@ body {
   .now-stats > div { padding: 0 12px; }
   .status-bar-right > span { display: none; }
 }
+
+.net-help { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.net-help summary { cursor: pointer; color: var(--primary); font-weight: 500; }
+.net-help p { margin-top: 8px; }

@@ -16,6 +16,7 @@ import (
 	"github.com/LordRadamanthys/lord-books/internal/db"
 	"github.com/LordRadamanthys/lord-books/internal/dialog"
 	"github.com/LordRadamanthys/lord-books/internal/freebooks"
+	"github.com/LordRadamanthys/lord-books/internal/kosync"
 	"github.com/LordRadamanthys/lord-books/internal/library"
 	"github.com/LordRadamanthys/lord-books/internal/metadata"
 	"github.com/LordRadamanthys/lord-books/internal/opds"
@@ -24,9 +25,9 @@ import (
 )
 
 // New returns the app's HTTP handler and a function that stops the Wi-Fi services
-// (wireless device connection and OPDS catalog) if they were started.
+// (wireless device connection, OPDS catalog and KOReader sync) if they were started.
 func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, cfg *settings.Store) (http.Handler, func()) {
-	s := &server{db: store, lib: lib, meta: meta, cfg: cfg, opds: opds.New(store), free: freebooks.New()}
+	s := &server{db: store, lib: lib, meta: meta, cfg: cfg, opds: opds.New(store), kosync: kosync.New(store), free: freebooks.New()}
 	s.wireless = wireless.New(cfg.Get().LibraryUUID, func() int { return s.cfg.Get().OPDSPort })
 	mux := http.NewServeMux()
 
@@ -68,11 +69,13 @@ func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, c
 	mux.HandleFunc("GET /api/network", s.networkStatus)
 	mux.HandleFunc("POST /api/network/wireless", s.toggleWireless)
 	mux.HandleFunc("POST /api/network/opds", s.toggleOPDS)
+	mux.HandleFunc("POST /api/network/sync", s.toggleSync)
 
 	mux.Handle("/", http.FileServerFS(web))
 	stop := func() {
 		s.wireless.Stop()
 		s.opds.Stop()
+		s.kosync.Stop()
 	}
 	return guard(mux), stop
 }
@@ -84,6 +87,7 @@ type server struct {
 	cfg      *settings.Store
 	wireless *wireless.Server
 	opds     *opds.Server
+	kosync   *kosync.Server
 	free     *freebooks.Client
 }
 

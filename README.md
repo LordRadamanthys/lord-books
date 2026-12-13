@@ -17,6 +17,12 @@ make dist
 - `internal/server` — HTTP + API
 - `web/static` — interface (embutida no binário via go:embed)
 
+## Progresso de leitura (KOReader)
+Em **Conexões Wi-Fi › Progresso de leitura**, o Lord Books funciona como servidor de
+sincronização do KOReader (protocolo *kosync*). O KOReader e o CrossPoint (Xteink) enviam
+a posição de leitura, que atualiza a % e o status do livro. Use **Binary** como forma de
+identificar os livros no aparelho.
+
 ## Roadmap do MVP
 1. Biblioteca: importar livros, SQLite, busca e filtros
 2. Metadados e capas: OPF do EPUB, Google Books / Open Library

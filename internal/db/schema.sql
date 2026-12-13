@@ -59,3 +59,24 @@ CREATE TABLE IF NOT EXISTS reading_progress (
     percent  REAL    NOT NULL DEFAULT 0,
     updated  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Last position each document got through KOReader sync. document is the id the reader
+-- computes (MD5 of the content or of the file name); book_id is NULL when it is not a
+-- book of this library, which still lets two readers sync with each other.
+CREATE TABLE IF NOT EXISTS sync_progress (
+    document   TEXT PRIMARY KEY,
+    book_id    INTEGER REFERENCES books(id) ON DELETE SET NULL,
+    progress   TEXT    NOT NULL,
+    percentage REAL    NOT NULL,
+    device     TEXT    NOT NULL DEFAULT '',
+    device_id  TEXT    NOT NULL DEFAULT '',
+    title      TEXT    NOT NULL DEFAULT '',
+    timestamp  INTEGER NOT NULL
+);
+
+-- KOReader's partial MD5 of each library file, computed on demand.
+CREATE TABLE IF NOT EXISTS book_digests (
+    book_id INTEGER PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+    digest  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_book_digests_digest ON book_digests(digest);

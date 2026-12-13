@@ -14,6 +14,10 @@ type Data struct {
 	LibraryUUID  string `json:"library_uuid"`
 	OPDSPort     int    `json:"opds_port"`
 	OPDSPassword string `json:"opds_password"`
+	// KOReader sync account. SyncKey is the MD5 of the password, as the protocol sends it.
+	SyncPort int    `json:"sync_port"`
+	SyncUser string `json:"sync_user"`
+	SyncKey  string `json:"sync_key"`
 }
 
 type Store struct {
@@ -22,7 +26,10 @@ type Store struct {
 	data Data
 }
 
-const DefaultOPDSPort = 8080
+const (
+	DefaultOPDSPort = 8080
+	DefaultSyncPort = 8081
+)
 
 // Load reads settings.json from dir, filling defaults; a missing file is not an error.
 func Load(dir string) (*Store, error) {
@@ -43,6 +50,9 @@ func Load(dir string) (*Store, error) {
 	}
 	if s.data.OPDSPort == 0 {
 		s.data.OPDSPort = DefaultOPDSPort
+	}
+	if s.data.SyncPort == 0 {
+		s.data.SyncPort = DefaultSyncPort
 	}
 	if changed {
 		if err := s.save(); err != nil {
@@ -65,7 +75,7 @@ func (s *Store) Update(fn func(*Data)) error {
 	return s.save()
 }
 
-// save writes atomically; the file holds the OPDS password, so it is user-only.
+// save writes atomically; the file holds the OPDS password and sync key, so it is user-only.
 func (s *Store) save() error {
 	raw, err := json.MarshalIndent(s.data, "", "  ")
 	if err != nil {
