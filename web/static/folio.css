@@ -848,3 +848,5 @@ body {
   box-shadow: 0 10px 30px rgba(40, 30, 15, .18);
 }
 .toast[hidden] { display: none; }
+
+.quit-page { min-height: 100vh; display: grid; place-content: center; gap: 8px; text-align: center; padding: 24px; }

@@ -2173,6 +2173,18 @@ swatches.forEach((s) =>
 
 $("#top-send").addEventListener("click", () => $("#send-open").click());
 
+// ═══════════════════ Quit ═══════════════════
+$("#quit-app").addEventListener("click", () => {
+  if (!confirm("Encerrar o Lord Books? As conexoes Wi-Fi tambem serao desligadas.")) return;
+  fetch("/api/quit", { method: "POST" })
+    .then((r) => {
+      if (!r.ok) throw new Error();
+      document.body.innerHTML = `<div class="quit-page"><h1>Lord Books encerrado</h1>
+        <p>Pode fechar esta aba. Para voltar, abra o Lord Books de novo.</p></div>`;
+    })
+    .catch(() => showToast("Nao foi possivel encerrar o Lord Books."));
+});
+
 // ═══════════════════ Toast ═══════════════════
 let toastTimer;
 function showToast(text) {

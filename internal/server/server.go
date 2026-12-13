@@ -26,7 +26,8 @@ import (
 
 // New returns the app's HTTP handler and a function that stops the Wi-Fi services
 // (wireless device connection, OPDS catalog and KOReader sync) if they were started.
-func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, cfg *settings.Store) (http.Handler, func()) {
+// quit is called when the user asks to close the program from the page.
+func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, cfg *settings.Store, quit func()) (http.Handler, func()) {
 	s := &server{db: store, lib: lib, meta: meta, cfg: cfg, opds: opds.New(store), kosync: kosync.New(store), free: freebooks.New()}
 	s.wireless = wireless.New(cfg.Get().LibraryUUID, func() int { return s.cfg.Get().OPDSPort })
 	mux := http.NewServeMux()
@@ -71,6 +72,11 @@ func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, c
 	mux.HandleFunc("POST /api/network/wireless", s.toggleWireless)
 	mux.HandleFunc("POST /api/network/opds", s.toggleOPDS)
 	mux.HandleFunc("POST /api/network/sync", s.toggleSync)
+
+	mux.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+		quit()
+	})
 
 	mux.Handle("/", http.FileServerFS(web))
 	stop := func() {

@@ -10,3 +10,7 @@ dist:
 	GOOS=darwin  GOARCH=amd64 go build -o dist/lordbooks-mac-intel     ./cmd/lordbooks
 	GOOS=windows GOARCH=amd64 go build -o dist/lordbooks-windows.exe   ./cmd/lordbooks
 	GOOS=linux   GOARCH=amd64 go build -o dist/lordbooks-linux         ./cmd/lordbooks
+
+# Pacotes com instalador para Mac, Windows e Linux
+pacotes:
+	./instaladores/empacotar.sh

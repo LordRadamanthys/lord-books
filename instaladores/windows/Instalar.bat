@@ -1,0 +1,15 @@
+@echo off
+setlocal
+title Lord Books
+if not exist "%~dp0programa\instalar.ps1" if not exist "%~dp0instalar.ps1" (
+  echo Extraia o arquivo ZIP inteiro antes de instalar:
+  echo clique com o botao direito no ZIP e escolha "Extrair tudo".
+  goto fim
+)
+set "PS1=%~dp0programa\instalar.ps1"
+if not exist "%PS1%" set "PS1=%~dp0instalar.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%PS1%"
+if errorlevel 1 echo Algo deu errado. Copie as mensagens acima e relate em https://github.com/LordRadamanthys/lord-books/issues
+:fim
+echo.
+if not defined LB_NAO_ABRIR pause
