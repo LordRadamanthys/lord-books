@@ -46,7 +46,7 @@ func setup(t *testing.T) (*db.DB, *httptest.Server, int, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := New(store)
+	s := New(store, func(pt, en string) string { return pt })
 	s.account = Account{User: "leitor", Key: KeyFor("segredo")}
 	srv := httptest.NewServer(s.handler())
 	t.Cleanup(srv.Close)

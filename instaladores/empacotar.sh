@@ -27,6 +27,8 @@ build linux arm64 "$L/programa/lordbooks-arm64"
 cp instaladores/icones/LordBooks.png "$L/programa/"
 cp instaladores/linux/instalar.sh "$L/"
 
+for d in "$M" "$W" "$L"; do cp LICENSE "$d/programa/LICENSE.txt"; done
+
 OUT="$PWD/dist"
 (cd "$P/mac" && zip -qr "$OUT/LordBooks-Mac.zip" "Lord Books")
 (cd "$P/windows" && zip -qr "$OUT/LordBooks-Windows.zip" "Lord Books")

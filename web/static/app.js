@@ -124,7 +124,7 @@ function renderSummary(s) {
   $("#ring-progress").style.setProperty("--p", avgRaw.toFixed(1));
   $("#ring-progress-value").textContent = avg + "%";
   $("#ring-progress-sub").textContent = s.reading
-    ? (s.reading === 1 ? tr("do livro em leitura") : tr("media dos {n} livros em leitura", { n: s.reading }))
+    ? (s.reading === 1 ? tr("do livro em leitura") : tr("média dos {n} livros em leitura", { n: s.reading }))
     : tr("nenhum livro em leitura");
 
   renderTagBars();
@@ -137,7 +137,7 @@ function renderTagBars() {
   const el = $("#tag-bars");
   const top = [...allTags].filter((t) => t.count > 0).sort((a, b) => b.count - a.count).slice(0, 5);
   if (top.length === 0) {
-    el.innerHTML = `<span class="bars-empty">${tr("Crie tags para ver a distribuicao")}</span>`;
+    el.innerHTML = `<span class="bars-empty">${tr("Crie tags para ver a distribuição")}</span>`;
     $("#bars-foot").textContent = "";
     return;
   }
@@ -153,7 +153,7 @@ function renderTagBars() {
     })
     .join("");
   const tagged = allTags.reduce((n, t) => n + t.count, 0);
-  $("#bars-foot").textContent = tr("{tags} tags · {n} marcacoes", { tags: allTags.length, n: tagged });
+  $("#bars-foot").textContent = tr("{tags} tags · {n} marcações", { tags: allTags.length, n: tagged });
 }
 
 let nowBookId = 0;
@@ -253,7 +253,7 @@ function renderGrid() {
 function renderList() {
   const header = `<li class="list-header">
     <span></span>
-    <span>${tr("Titulo")}</span>
+    <span>${tr("Título")}</span>
     <span>${tr("Autor")}</span>
     <span>Tags</span>
     <span>${tr("Formato")}</span>
@@ -458,7 +458,7 @@ function openInspector(id) {
       const readable = ["epub", "pdf"].includes((book.format || "").toLowerCase());
       $("#inspector-read").disabled = !readable;
       $("#inspector-read-label").textContent = !readable
-        ? tr("Leitura de {format} indisponivel", { format: (book.format || "").toUpperCase() })
+        ? tr("Leitura de {format} indisponível", { format: (book.format || "").toUpperCase() })
         : book.progress > 0.5 && book.progress < 99.5
           ? tr("Continuar lendo · {percent}%", { percent: Math.round(book.progress) })
           : book.progress >= 99.5 ? tr("Ler de novo") : tr("Ler");
@@ -566,7 +566,7 @@ editForm.addEventListener("submit", (e) => {
     return;
   }
   if (body.authors && body.authors.length === 0) return showEditError(tr("Informe ao menos um autor."));
-  if (body.series_index !== undefined && Number.isNaN(body.series_index)) return showEditError(tr("Numero da serie invalido."));
+  if (body.series_index !== undefined && Number.isNaN(body.series_index)) return showEditError(tr("Número da série inválido."));
 
   const saveBtn = $("#edit-save");
   saveBtn.disabled = true;
@@ -680,7 +680,7 @@ function uploadFiles(files) {
       if (errors) parts.push(trn(errors, "{n} erro", "{n} erros"));
       uploadText.textContent = parts.join(", ");
     } catch {
-      uploadText.textContent = tr("Concluido");
+      uploadText.textContent = tr("Concluído");
     }
     setTimeout(() => (uploadProgress.hidden = true), 3000);
     loadBooks();
@@ -773,7 +773,7 @@ function formatSize(bytes) {
 
 function langName(code) {
   if (!code) return "";
-  const names = { pt: tr("Portugues"), en: tr("Ingles"), es: tr("Espanhol"), fr: tr("Frances"), de: tr("Alemao"), it: tr("Italiano") };
+  const names = { pt: tr("Português"), en: tr("Inglês"), es: tr("Espanhol"), fr: tr("Francês"), de: tr("Alemão"), it: tr("Italiano") };
   return names[code] || code;
 }
 
@@ -913,13 +913,13 @@ const metaStatus = $("#meta-status");
 const metaApply = $("#meta-apply");
 
 const META_FIELDS = [
-  ["title", tr("Titulo")],
+  ["title", tr("Título")],
   ["authors", tr("Autores")],
   ["isbn", "ISBN"],
   ["publisher", tr("Editora")],
   ["pub_date", tr("Data")],
   ["language", tr("Idioma")],
-  ["description", tr("Descricao")],
+  ["description", tr("Descrição")],
 ];
 
 let metaResults = [];
@@ -1184,12 +1184,12 @@ calibreBrowse.addEventListener("click", () => {
       if (res.canceled) return;
       calibrePath.value = res.path;
       if (!res.is_calibre) {
-        calibrePathWarn.textContent = tr("Essa pasta nao tem metadata.db. Escolha a pasta raiz da biblioteca do Calibre.");
+        calibrePathWarn.textContent = tr("Essa pasta não tem metadata.db. Escolha a pasta raiz da biblioteca do Calibre.");
         calibrePathWarn.hidden = false;
       }
     })
     .catch((err) => {
-      calibrePathWarn.textContent = tr("Nao foi possivel abrir o seletor: {error}. Digite o caminho no campo.", { error: err.message });
+      calibrePathWarn.textContent = tr("Não foi possível abrir o seletor: {error}. Digite o caminho no campo.", { error: err.message });
       calibrePathWarn.hidden = false;
     })
     .finally(() => {
@@ -1226,7 +1226,7 @@ function showCalibreProgress(p) {
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   calibreFill.style.width = pct + "%";
   const parts = [tr("{done} de {total}", p), tr("{n} importados", { n: p.imported })];
-  if (p.skipped) parts.push(tr("{n} ja existiam", { n: p.skipped }));
+  if (p.skipped) parts.push(tr("{n} já existiam", { n: p.skipped }));
   if (p.unsupported) parts.push(tr("{n} sem EPUB/PDF", { n: p.unsupported }));
   if (p.errors && p.errors.length) parts.push(tr("{n} com erro", { n: p.errors.length }));
   calibreCounts.textContent = parts.join(" · ");
@@ -1235,7 +1235,7 @@ function showCalibreProgress(p) {
   calibreErrors.innerHTML = errs.map((e) => `<li>${esc(e)}</li>`).join("");
   calibreStart.disabled = p.running;
   calibreStatus.classList.remove("error");
-  calibreStatus.textContent = p.running ? tr("Importando...") : p.total ? tr("Concluido") : "";
+  calibreStatus.textContent = p.running ? tr("Importando...") : p.total ? tr("Concluído") : "";
 }
 
 function pollCalibre() {
@@ -1284,9 +1284,9 @@ const sendState = {
 
 const SEND_RESULT = {
   sent: tr("enviado"),
-  exists: tr("ja estava"),
-  duplicate: tr("provavel duplicado"),
-  unsupported: tr("formato incompativel"),
+  exists: tr("já estava"),
+  duplicate: tr("provável duplicado"),
+  unsupported: tr("formato incompatível"),
   error: tr("erro"),
 };
 
@@ -1352,8 +1352,8 @@ function loadDevices() {
 function renderDevices() {
   if (sendState.devices.length === 0) {
     sendDeviceList.innerHTML = `<li class="send-empty">
-      ${tr("Nenhum dispositivo encontrado. Conecte o e-reader pelo cabo (ou o cartao SD no leitor) e clique em <strong>Atualizar</strong>.")}<br><br>
-      ${tr("Boox e outros leitores Android usam MTP e nao aparecem como disco; Kindles mais novos podem ter o mesmo problema no Mac.")}
+      ${tr("Nenhum dispositivo encontrado. Conecte o e-reader pelo cabo (ou o cartão SD no leitor) e clique em <strong>Atualizar</strong>.")}<br><br>
+      ${tr("Boox e outros leitores Android usam MTP e não aparecem como disco; Kindles mais novos podem ter o mesmo problema no Mac.")}
     </li>`;
     return;
   }
@@ -1416,7 +1416,7 @@ function selectDevice(id) {
     // A Wi-Fi reader decides where books go and announces its own formats.
     sendKind.closest(".edit-field").hidden = !!d.wireless;
     sendFolder.closest(".edit-field").hidden = !!d.wireless;
-    $("#send-eject").textContent = d.wireless ? tr("Desconectar") : tr("Ejetar com seguranca");
+    $("#send-eject").textContent = d.wireless ? tr("Desconectar") : tr("Ejetar com segurança");
     if (!d.wireless) {
       const kind = deviceKind(d);
       sendKind.value = kind;
@@ -1476,7 +1476,7 @@ function loadDeviceBooks() {
     deviceBookList.innerHTML = `<li class="send-empty">${tr("Nenhum dispositivo selecionado.")}</li>`;
     return;
   }
-  $("#device-books-summary").textContent = tr("Lendo {name}... (a primeira leitura de um cartao pode levar alguns segundos)", { name: d.name });
+  $("#device-books-summary").textContent = tr("Lendo {name}... (a primeira leitura de um cartão pode levar alguns segundos)", { name: d.name });
   deviceBookList.innerHTML = "";
   fetch("/api/devices/books?" + new URLSearchParams({ device: d.id }))
     .then((r) => (r.ok ? r.json() : r.text().then((t) => Promise.reject(new Error(trServer(t))))))
@@ -1491,7 +1491,7 @@ function loadDeviceBooks() {
           trn(n, "{n} livro", "{n} livros"),
           formatSize(data.total_size) || "0 B",
           tr("{n} na biblioteca", { n: inLib }),
-          tr("{n} so no dispositivo", { n: n - inLib }),
+          tr("{n} só no dispositivo", { n: n - inLib }),
         ].join(" · ");
       renderDeviceBooks();
     })
@@ -1523,7 +1523,7 @@ function renderDeviceBooks() {
           <div class="send-book-author">${esc((b.authors || []).join(", ")) || "&nbsp;"}</div>
           <div class="device-book-path" title="${esc(b.path)}">${esc(b.path)} · ${esc(formatSize(b.size))}</div>
         </div>
-        <span class="lib-badge" data-match="${esc(b.match || "")}">${esc(badge[b.match] || tr("so no dispositivo"))}</span>
+        <span class="lib-badge" data-match="${esc(b.match || "")}">${esc(badge[b.match] || tr("só no dispositivo"))}</span>
         <span class="list-format list-format-${esc(fmt)}">${esc(fmt.toUpperCase())}</span>
       </li>`;
     })
@@ -1590,7 +1590,7 @@ $("#device-delete").addEventListener("click", () => {
   const msg = [
     trn(sel.length, "Apagar {n} livro de {name}?", "Apagar {n} livros de {name}?", { name: d.name }),
     names,
-    tr("Os arquivos serao apagados do dispositivo e isso nao pode ser desfeito. A biblioteca nao e alterada."),
+    tr("Os arquivos serão apagados do dispositivo e isso não pode ser desfeito. A biblioteca não é alterada."),
   ].join("\n\n");
   if (!confirm(msg)) return;
   setSendStatus(tr("Apagando de {name}...", { name: d.name }));
@@ -1623,7 +1623,7 @@ $("#device-import").addEventListener("click", () => {
       const skipped = res.filter((r) => r.status === "skipped").length + ignored;
       const errors = res.filter((r) => r.status === "error");
       const parts = [trn(imported, "{n} importado para a biblioteca", "{n} importados para a biblioteca")];
-      if (skipped) parts.push(trn(skipped, "{n} ja estava na biblioteca", "{n} ja estavam na biblioteca"));
+      if (skipped) parts.push(trn(skipped, "{n} já estava na biblioteca", "{n} já estavam na biblioteca"));
       if (errors.length) parts.push(failedText(errors));
       setSendStatus(parts.join(" · "), errors.length > 0);
       deviceBooks.checked.clear();
@@ -1728,8 +1728,8 @@ function renderProfileInfo() {
   const note = $("#send-profile-note");
   let text = "";
   if (conv.length) {
-    text = conv.map(([from, to]) => tr("{from} sera convertido para {to} com o Calibre.", { from: from.toUpperCase(), to: to.toUpperCase() })).join(" ") +
-      " " + tr("A primeira conversao de cada livro leva alguns segundos.");
+    text = conv.map(([from, to]) => tr("{from} será convertido para {to} com o Calibre.", { from: from.toUpperCase(), to: to.toUpperCase() })).join(" ") +
+      " " + tr("A primeira conversão de cada livro leva alguns segundos.");
   } else if (p && p.note) {
     text = trServer(p.note);
   }
@@ -1772,7 +1772,7 @@ function renderSendBooks() {
 function resultTip(res) {
   if (!res) return "";
   if (res.error) return trServer(res.error);
-  if (res.existing) return tr("Ja esta no dispositivo em: {path}", { path: res.existing });
+  if (res.existing) return tr("Já está no dispositivo em: {path}", { path: res.existing });
   return res.file ? tr("Gravado como: {path}", { path: res.file }) : "";
 }
 
@@ -1839,9 +1839,9 @@ sendGo.addEventListener("click", () => {
       if (counts.sent) loadDeviceBooks();
       const parts = [];
       if (counts.sent) parts.push(trn(counts.sent, "{n} enviado", "{n} enviados"));
-      if (counts.exists) parts.push(trn(counts.exists, "{n} ja estava la", "{n} ja estavam la"));
-      if (counts.duplicate) parts.push(trn(counts.duplicate, "{n} provavel duplicado (passe o mouse para ver onde)", "{n} provaveis duplicados (passe o mouse para ver onde)"));
-      if (counts.unsupported) parts.push(tr("{n} em formato incompativel", { n: counts.unsupported }));
+      if (counts.exists) parts.push(trn(counts.exists, "{n} já estava lá", "{n} já estavam lá"));
+      if (counts.duplicate) parts.push(trn(counts.duplicate, "{n} provável duplicado (passe o mouse para ver onde)", "{n} prováveis duplicados (passe o mouse para ver onde)"));
+      if (counts.unsupported) parts.push(tr("{n} em formato incompatível", { n: counts.unsupported }));
       if (counts.error) parts.push(tr("{n} com erro", { n: counts.error }));
       setSendStatus(parts.join(" · "), !!counts.error);
     })
@@ -1863,7 +1863,7 @@ $("#send-eject").addEventListener("click", () => {
       setSendStatus(d.wireless ? tr("{name} foi desconectado.", { name: d.name }) : tr("{name} pode ser desconectado.", { name: d.name }));
       loadDevices();
     })
-    .catch((err) => setSendStatus(tr("Nao foi possivel ejetar: {error}", { error: err.message }), true));
+    .catch((err) => setSendStatus(tr("Não foi possível ejetar: {error}", { error: err.message }), true));
 });
 
 // ═══════════════════ Free books ═══════════════════
@@ -1875,8 +1875,8 @@ const freeStatus = $("#free-status");
 const free = { source: "gutenberg", results: [], seq: 0, added: {} };
 
 const FREE_NOTES = {
-  gutenberg: tr("Mais de 70 mil livros em dominio publico, inclusive classicos brasileiros e portugueses."),
-  standard: tr("Classicos em ingles com revisao e diagramacao cuidadosas."),
+  gutenberg: tr("Mais de 70 mil livros em domínio público, inclusive clássicos brasileiros e portugueses."),
+  standard: tr("Clássicos em inglês com revisão e diagramação cuidadosas. O download é feito no site deles; depois, importe o arquivo aqui."),
 };
 
 $("#free-open").addEventListener("click", () => {
@@ -1964,14 +1964,16 @@ function renderFreeResults() {
           <div class="card-author">${esc((r.authors || []).join(", "))}</div>
           <div class="free-meta">${esc(langs)}${r.downloads ? " · " + tr("{n} downloads", { n: r.downloads.toLocaleString(LOCALE) }) : ""}</div>
         </div>
-        <button type="button" class="action-btn free-add" data-state="${state}" ${state === "busy" || state === "done" ? "disabled" : ""}>${label}</button>
+        ${r.source === "standard"
+          ? `<a class="action-btn free-add" href="${esc(r.page_url)}" target="_blank" rel="noopener noreferrer">${tr("Abrir no site")}</a>`
+          : `<button type="button" class="action-btn free-add" data-state="${state}" ${state === "busy" || state === "done" ? "disabled" : ""}>${label}</button>`}
       </li>`;
     })
     .join("");
 }
 
 freeResults.addEventListener("click", (e) => {
-  const btn = e.target.closest(".free-add");
+  const btn = e.target.closest("button.free-add");
   if (!btn) return;
   const r = free.results[parseInt(btn.closest(".free-result").dataset.idx)];
   const key = r.source + ":" + r.id;
@@ -1987,8 +1989,8 @@ freeResults.addEventListener("click", (e) => {
     .then((data) => {
       free.added[key] = "done";
       setFreeStatus(data.status === "skipped"
-        ? tr("\"{title}\" ja estava na biblioteca.", { title: r.title })
-        : tr("\"{title}\" adicionado a biblioteca.", { title: r.title }));
+        ? tr("\"{title}\" já estava na biblioteca.", { title: r.title })
+        : tr("\"{title}\" adicionado à biblioteca.", { title: r.title }));
       loadBooks();
       loadCounts();
       loadTags();
@@ -2086,7 +2088,7 @@ function applySync(st) {
 
   const lines = [];
   if (sy.running) {
-    lines.push(`<span class="on">● ${tr("Ligado. Endereco do servidor:")}</span>`);
+    lines.push(`<span class="on">● ${tr("Ligado. Endereço do servidor:")}</span>`);
     for (const u of sy.urls || []) lines.push(`<code>${esc(u)}</code>`);
     if (!sy.urls || sy.urls.length === 0) lines.push(`<span>${tr("Nenhuma rede encontrada neste computador.")}</span>`);
   } else {
@@ -2095,10 +2097,10 @@ function applySync(st) {
   if (sy.last) {
     const when = new Date(sy.last.timestamp * 1000).toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" });
     const what = sy.last.title ? `"${esc(sy.last.title)}"` : tr("um livro");
-    lines.push(`<span>${tr("Ultimo envio: {what}, {percent}%, de {device} ({when})", {
+    lines.push(`<span>${tr("Último envio: {what}, {percent}%, de {device} ({when})", {
       what, percent: Math.round(sy.last.percent), device: esc(sy.last.device), when: esc(when),
     })}</span>`);
-    if (!sy.last.book_id) lines.push(`<span class="edit-error">${tr("Esse livro nao foi reconhecido na biblioteca. Use o mesmo arquivo do Lord Books e o modo Binary no aparelho.")}</span>`);
+    if (!sy.last.book_id) lines.push(`<span class="edit-error">${tr("Esse livro não foi reconhecido na biblioteca. Use o mesmo arquivo do Lord Books e o modo Binary no aparelho.")}</span>`);
   }
   $("#sync-status").innerHTML = lines.join("");
 
@@ -2149,7 +2151,7 @@ function applyNetwork(st) {
     wlLines.push(`<span>${tr("Envie livros em <strong>Enviar para dispositivo</strong>, escolhendo \"{name}\".", { name: esc(wl.device.name) })}</span>`);
   } else {
     wlLines.push(`<span class="on">● ${tr("Aguardando o aparelho na porta {port}", { port: wl.port })}</span>`);
-    if (!wl.discovery || wl.discovery.length === 0) wlLines.push(`<span>${tr("A busca automatica nao esta disponivel; digite o endereco no aparelho.")}</span>`);
+    if (!wl.discovery || wl.discovery.length === 0) wlLines.push(`<span>${tr("A busca automática não está disponível; digite o endereço no aparelho.")}</span>`);
   }
   if (wl.last_error) wlLines.push(`<span class="edit-error">${esc(trServer(wl.last_error))}</span>`);
   $("#wl-status").innerHTML = wlLines.join("");
@@ -2163,10 +2165,10 @@ function applyNetwork(st) {
   if (!op.running) {
     opLines.push(`<span>${tr("Desligado")}</span>`);
   } else {
-    opLines.push(`<span class="on">● ${op.protected ? tr("Ligado com senha. No aparelho, adicione o catalogo:") : tr("Ligado sem senha. No aparelho, adicione o catalogo:")}</span>`);
+    opLines.push(`<span class="on">● ${op.protected ? tr("Ligado com senha. No aparelho, adicione o catálogo:") : tr("Ligado sem senha. No aparelho, adicione o catálogo:")}</span>`);
     for (const u of op.urls || []) opLines.push(`<code>${esc(u)}</code>`);
     if (!op.urls || op.urls.length === 0) opLines.push(`<span>${tr("Nenhuma rede encontrada neste computador.")}</span>`);
-    else opLines.push(`<span>${tr("Digite com <strong>http://</strong> (sem \"s\").")}${op.protected ? " " + tr("Usuario: preencha com qualquer nome (o Xteink so envia a senha se houver usuario). Senha: a que voce definiu.") : ""}</span>`);
+    else opLines.push(`<span>${tr("Digite com <strong>http://</strong> (sem \"s\").")}${op.protected ? " " + tr("Usuário: preencha com qualquer nome (o Xteink só envia a senha se houver usuário). Senha: a que você definiu.") : ""}</span>`);
   }
   $("#opds-status").innerHTML = opLines.join("");
 
@@ -2302,14 +2304,14 @@ $("#top-send").addEventListener("click", () => $("#send-open").click());
 
 // ═══════════════════ Quit ═══════════════════
 $("#quit-app").addEventListener("click", () => {
-  if (!confirm(tr("Encerrar o Lord Books? As conexoes Wi-Fi tambem serao desligadas."))) return;
+  if (!confirm(tr("Encerrar o Lord Books? As conexões Wi-Fi também serão desligadas."))) return;
   fetch("/api/quit", { method: "POST" })
     .then((r) => {
       if (!r.ok) throw new Error();
       document.body.innerHTML = `<div class="quit-page"><h1>${tr("Lord Books encerrado")}</h1>
         <p>${tr("Pode fechar esta aba. Para voltar, abra o Lord Books de novo.")}</p></div>`;
     })
-    .catch(() => showToast(tr("Nao foi possivel encerrar o Lord Books.")));
+    .catch(() => showToast(tr("Não foi possível encerrar o Lord Books.")));
 });
 
 // ═══════════════════ Toast ═══════════════════
@@ -2372,3 +2374,9 @@ loadBooks();
 loadCounts();
 loadTags();
 refreshNetwork(false);
+// The catalog menus on the e-reader and the folder picker follow the page's language.
+fetch("/api/language", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ language: LANG }),
+}).catch(() => {});

@@ -2,7 +2,9 @@ package freebooks
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 )
 
 func TestGutenbergName(t *testing.T) {
@@ -25,9 +27,7 @@ func TestDownloadRejectsForeignIDs(t *testing.T) {
 		{Gutenberg, "../../etc/passwd"},
 		{Gutenberg, "-5"},
 		{Gutenberg, "https://evil.example/book.epub"},
-		{Standard, "https://evil.example/book"},
-		{Standard, "/ebooks/../../admin"},
-		{Standard, "/ebooks/a"},
+		{Standard, "/ebooks/jane-austen/pride-and-prejudice"},
 		{"zlib", "1"},
 	} {
 		if _, _, err := c.Download(context.Background(), tc.source, tc.id); err == nil {
@@ -51,5 +51,36 @@ func TestParseStandardSearch(t *testing.T) {
 	}
 	if got := seAuthor.FindStringSubmatch(m[0][2]); got == nil || got[1] != "Charles Dickens" {
 		t.Errorf("author: %v", got)
+	}
+}
+
+func TestFirstAnswer(t *testing.T) {
+	answer := func(id string, wait time.Duration, err error) func() ([]Result, error) {
+		return func() ([]Result, error) {
+			time.Sleep(wait)
+			return []Result{{ID: id}}, err
+		}
+	}
+	fail := errors.New("x")
+	const wait, long = 20 * time.Millisecond, 400 * time.Millisecond
+	for name, tc := range map[string]struct {
+		main, backup func() ([]Result, error)
+		want         string
+	}{
+		"main answers":         {answer("main", 0, nil), answer("backup", 0, nil), "main"},
+		"main fails":           {answer("main", 0, fail), answer("backup", 0, nil), "backup"},
+		"main is slow":         {answer("main", long, nil), answer("backup", 0, nil), "backup"},
+		"backup fails":         {answer("main", 2*wait, nil), answer("backup", 0, fail), "main"},
+		"both fail, main slow": {answer("main", 2*wait, fail), answer("backup", 0, fail), ""},
+		"both fail":            {answer("main", 0, fail), answer("backup", 0, fail), ""},
+	} {
+		res, err, err2 := firstAnswer(wait, tc.main, tc.backup)
+		if tc.want == "" {
+			if err == nil || err2 == nil {
+				t.Errorf("%s: no errors", name)
+			}
+		} else if (err != nil && err2 != nil) || res[0].ID != tc.want {
+			t.Errorf("%s: %v %v %v", name, res, err, err2)
+		}
 	}
 }

@@ -8,7 +8,7 @@ your computer, and send books to your e-reader over USB or Wi-Fi.
 It is a small, personal alternative to Calibre, written in Go: one program, no account, no cloud. Your
 books stay on your computer.
 
-![Lord Books home screen](docs/images/inicio.png)
+![Lord Books home screen](docs/images/en/inicio.png)
 
 [Installation](#installation) ·
 [First steps](#first-steps) ·
@@ -18,8 +18,7 @@ books stay on your computer.
 [Troubleshooting](#troubleshooting)
 
 > **Project status:** version 0.1, under development. The interface is available in English and
-> Portuguese; the images below show it in Portuguese. Keep a copy of your files before trying it with an
-> important library.
+> Portuguese. Keep a copy of your files before trying it with an important library.
 
 ## Installation
 
@@ -32,7 +31,8 @@ extract it and run the installer. It needs no administrator password and nothing
 | **macOS** | `LordBooks-Mac.zip` | Open the ZIP and double-click `Instalar.command` |
 | **Linux** | `LordBooks-Linux.tar.gz` | Extract it, right-click `instalar.sh` and choose **Run as a Program** |
 
-The installer's own messages are in Portuguese for now (*instalar* means install).
+The file names are in Portuguese (*instalar* means install), but the installer speaks your system's
+language: Portuguese if it is one of your system's languages, English otherwise.
 
 **Your system will ask for confirmation**, because Lord Books does not have a paid digital signature yet:
 
@@ -47,7 +47,7 @@ in your browser. **To quit**, use **Quit Lord Books** in the sidebar; closing th
 
 **To update**, download the new package and run the installer again. **To uninstall**, use `Desinstalar.bat`
 on Windows, move *Lord Books* from your user's Applications folder to the Trash on macOS, or run
-`./instalar.sh --remover` on Linux. In all three cases your library is kept.
+`./instalar.sh --remove` on Linux. In all three cases your library is kept.
 
 <details>
 <summary>Install from source</summary>
@@ -80,7 +80,7 @@ sending books to a Kindle.
 
 ### Library
 
-![Catalog, list mode, dark theme and accent colors](docs/images/biblioteca.gif)
+![Catalog, list mode, dark theme and accent colors](docs/images/en/biblioteca.gif)
 
 - Imports **EPUB and PDF**, one or many at a time, including by dragging them into the window
 - Repeated files are recognized by their content and are not added twice
@@ -93,11 +93,11 @@ sending books to a Kindle.
 
 | List mode | Dark theme |
 |---|---|
-| ![List mode](docs/images/lista.png) | ![Dark theme](docs/images/escuro.png) |
+| ![List mode](docs/images/en/lista.png) | ![Dark theme](docs/images/en/escuro.png) |
 
 ### Search, tags and status
 
-![Searching by author, creating a tag and filtering by tag](docs/images/organizar.gif)
+![Searching by author, creating a tag and filtering by tag](docs/images/en/organizar.gif)
 
 - Search by title or author
 - Free-form tags, with a tag filter in the sidebar
@@ -107,7 +107,7 @@ sending books to a Kindle.
 
 ### Editing and metadata
 
-![Editing a book's details](docs/images/editar.png)
+![Editing a book's details](docs/images/en/editar.png)
 
 - Edit the title, authors, series, publisher, date, ISBN, language, description and cover
 - **Search online** looks the book up in Google Books and Open Library, compares it with the current data,
@@ -115,7 +115,7 @@ sending books to a Kindle.
 
 ### Built-in reader
 
-![Contents, page turning, text size and reader themes](docs/images/leitor.gif)
+![Contents, page turning, text size and reader themes](docs/images/en/leitor.gif)
 
 - Side-by-side pages, table of contents and full screen
 - Adjustable text size, font, spacing, margins and justification
@@ -134,13 +134,13 @@ sending books to a Kindle.
 
 ### Free books
 
-![Searching Project Gutenberg and adding a book to the library](docs/images/livros-gratis.gif)
+![Searching Project Gutenberg and adding a book to the library](docs/images/en/livros-gratis.gif)
 
 Search public domain books on **Project Gutenberg**, with a language filter, and add them to your library
 with one click. They are in the public domain in the United States; check the rules in your country.
 
-> Searching **Standard Ebooks** works, but downloading from inside the app is currently failing because the
-> site changed its download page. Download the EPUB from their site and import the file.
+You can also search **Standard Ebooks**, with carefully typeset classics in English. The download happens on
+their site: the button opens the book's page, and then you import the file.
 
 ### Import from Calibre
 
@@ -149,7 +149,7 @@ authors, series, tags and description, and skips the ones you already have. The 
 
 ### Send over USB
 
-![Three books sent to an Xteink](docs/images/enviar.gif)
+![Three books sent to an Xteink](docs/images/en/enviar.gif)
 
 - Recognizes Kindle, Kobo, Xteink and plain SD cards, and shows the free space
 - Sends several books at once, to the folder you choose
@@ -160,7 +160,7 @@ authors, series, tags and description, and skips the ones you already have. The 
 
 ### Send over Wi-Fi
 
-![Wi-Fi connections window](docs/images/wifi.png)
+![Wi-Fi connections window](docs/images/en/wifi.png)
 
 **Wi-Fi connections** has three services. All of them start turned off; the computer and the device must be on
 the same network.
@@ -171,12 +171,12 @@ the same network.
 | **OPDS catalog** | You browse and download on the device itself. For Boox, KOReader, Moon+ Reader and others. Supports a password | 8080 |
 | **Reading progress** | KOReader or CrossPoint sends where you stopped | 8081 |
 
-The address to type on the device is shown in that window. Use `http://`, without the "s". The OPDS menus that
-appear on the device are in Portuguese for now.
+The address to type on the device is shown in that window. Use `http://`, without the "s". The OPDS menus on the
+device use the language chosen on the page.
 
 ### Synced reading progress
 
-![Xteink progress read when connected over USB](docs/images/progresso-usb.gif)
+![Xteink progress read when connected over USB](docs/images/en/progresso-usb.gif)
 
 The book's percentage, position and status are updated in two ways:
 
@@ -196,8 +196,8 @@ The book's percentage, position and status are updated in two ways:
 | **Boox and other Android readers** | No: they use MTP and don't show up as a disk | OPDS | With KOReader |
 | **SD card or USB stick** | Yes (EPUB, PDF) | — | — |
 
-**Confirmed on a real device so far:** the OPDS catalog and reading progress over USB, on an Xteink. Everything
-else passes tests on the computer but still needs to be confirmed on each device. If you try one of them,
+**Confirmed on a real device so far:** sending books and reading progress over USB, and the OPDS catalog, on an
+Xteink. Everything else passes tests on the computer but still needs to be confirmed on each device. If you try one of them,
 [tell us how it went](https://github.com/LordRadamanthys/lord-books/issues).
 
 ## Where your data lives
@@ -268,7 +268,12 @@ node web/i18n_check.js   # checks that every interface text has a translation
 Bug reports and suggestions are welcome in the
 [issues](https://github.com/LordRadamanthys/lord-books/issues).
 
+## License
+
+[MIT](LICENSE): use, modify and distribute it, keeping the copyright notice.
+
 ---
 
 <sub>The images are recordings of the app itself, with a demo library of Project Gutenberg books. The Xteink
-shown is simulated by a test card, the cursor was added to the recording and the network address was hidden.</sub>
+shown is simulated by a test card, the cursor was added to the recording, network waits were
+shortened and the network address was hidden.</sub>

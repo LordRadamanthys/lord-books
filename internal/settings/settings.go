@@ -11,6 +11,7 @@ import (
 )
 
 type Data struct {
+	Language     string `json:"language,omitempty"` // "en" or "pt" (also when empty); follows the page
 	LibraryUUID  string `json:"library_uuid"`
 	OPDSPort     int    `json:"opds_port"`
 	OPDSPassword string `json:"opds_password"`
@@ -66,6 +67,15 @@ func (s *Store) Get() Data {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.data
+}
+
+// Text picks the version of a text for the language the page is using. It is for what the
+// server shows outside the page, such as the catalog menus on an e-reader.
+func (s *Store) Text(pt, en string) string {
+	if s.Get().Language == "en" {
+		return en
+	}
+	return pt
 }
 
 func (s *Store) Update(fn func(*Data)) error {

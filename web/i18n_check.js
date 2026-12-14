@@ -7,7 +7,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "static", f), "utf8");
 
 // Same in both languages, or not shown as a sentence.
 const SAME = new Set([
-  "Lord Books", "Lord Books v0.1", "L//", "Teal", "Tags", "Status", "ISBN", "Normal", "Sepia", "PDF", "Aa", "PT", "EN",
+  "Lord Books", "Lord Books v0.1", "L//", "Teal", "Tags", "Status", "ISBN", "Normal", "PDF", "Aa", "PT", "EN",
   "Português", "English", "Project Gutenberg", "Standard Ebooks", "~/Calibre Library",
 ]);
 

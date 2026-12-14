@@ -1,7 +1,7 @@
 #!/bin/sh
 # Instala o Lord Books para o usuário atual, sem sudo.
 # Rodar de novo atualiza o programa; a biblioteca (~/.lordbooks) não é alterada.
-# Para remover: ./instalar.sh --remover
+# Para remover: ./instalar.sh --remover (ou --remove)
 set -eu
 cd "$(dirname "$0")"
 
@@ -10,6 +10,16 @@ DIR="$DATA/lord-books"
 MENU="$DATA/applications/lord-books.desktop"
 LINK="$HOME/.local/bin/lordbooks"
 
+# Português se ele estiver entre os idiomas do sistema; senão, inglês. LB_LANG=pt|en força um.
+LINGUA="${LB_LANG:-}"
+if [ -z "$LINGUA" ]; then
+  case ":${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}:${LANGUAGE:-}" in
+    *:pt*) LINGUA=pt ;;
+    *)     LINGUA=en ;;
+  esac
+fi
+diz() { if [ "$LINGUA" = pt ]; then echo "$1"; else echo "$2"; fi; } # português, inglês
+
 # Encerra a versão que estiver aberta.
 encerrar() {
   if command -v curl >/dev/null; then
@@ -17,19 +27,22 @@ encerrar() {
   fi
 }
 
-if [ "${1:-}" = "--remover" ]; then
+if [ "${1:-}" = "--remover" ] || [ "${1:-}" = "--remove" ]; then
   encerrar
   rm -rf "$DIR"
   rm -f "$MENU" "$LINK"
-  echo "Lord Books removido. Seus livros continuam em $HOME/.lordbooks"
+  diz "Lord Books removido. Seus livros continuam em $HOME/.lordbooks" \
+      "Lord Books removed. Your books are still in $HOME/.lordbooks"
   exit 0
 fi
 
-echo "Instalando o Lord Books..."
+diz "Instalando o Lord Books..." "Installing Lord Books..."
 case "$(uname -m)" in
   x86_64|amd64)  BIN=programa/lordbooks-amd64 ;;
   aarch64|arm64) BIN=programa/lordbooks-arm64 ;;
-  *) echo "Este computador ($(uname -m)) não tem um programa pronto. Compile a partir do código-fonte."; exit 1 ;;
+  *) diz "Este computador ($(uname -m)) não tem um programa pronto. Compile a partir do código-fonte." \
+         "There is no ready-made program for this computer ($(uname -m)). Build it from source."
+     exit 1 ;;
 esac
 ICON=programa/LordBooks.png
 
@@ -37,12 +50,13 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 if [ ! -f "$BIN" ]; then # rodando de dentro do código-fonte
   if [ -f ../../go.mod ] && command -v go >/dev/null; then
-    echo "Compilando a partir do código-fonte..."
+    diz "Compilando a partir do código-fonte..." "Building from source..."
     (cd ../.. && go build -o "$TMP/lordbooks" ./cmd/lordbooks)
     BIN="$TMP/lordbooks"
     ICON=../icones/LordBooks.png
   else
-    echo "Não encontrei o programa. Baixe LordBooks-Linux.tar.gz, extraia tudo e rode o instalador de dentro da pasta."
+    diz "Não encontrei o programa. Baixe LordBooks-Linux.tar.gz, extraia tudo e rode o instalador de dentro da pasta." \
+        "The program is missing. Download LordBooks-Linux.tar.gz, extract everything and run the installer from inside the folder."
     exit 1
   fi
 fi
@@ -59,7 +73,8 @@ cat > "$MENU" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Lord Books
-Comment=Biblioteca de e-books
+Comment=E-book library
+Comment[pt]=Biblioteca de e-books
 Exec="$DIR/lordbooks" -open
 Icon=$DIR/LordBooks.png
 Categories=Office;Literature;
@@ -68,8 +83,10 @@ DESKTOP
 chmod 644 "$MENU"
 
 echo
-echo "Pronto! Procure por \"Lord Books\" no menu de aplicativos."
-echo "Para fechar o programa, use \"Encerrar Lord Books\" no menu lateral da página."
+diz "Pronto! Procure por \"Lord Books\" no menu de aplicativos." \
+    "Done! Look for \"Lord Books\" in your applications menu."
+diz "Para fechar o programa, use \"Encerrar Lord Books\" no menu lateral da página." \
+    "To quit the program, use \"Quit Lord Books\" in the page's sidebar."
 if [ -z "${LB_NAO_ABRIR:-}" ]; then
   nohup "$DIR/lordbooks" -open >/dev/null 2>&1 &
 fi

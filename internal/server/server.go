@@ -28,7 +28,7 @@ import (
 // (wireless device connection, OPDS catalog and KOReader sync) if they were started.
 // quit is called when the user asks to close the program from the page.
 func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, cfg *settings.Store, quit func()) (http.Handler, func()) {
-	s := &server{db: store, lib: lib, meta: meta, cfg: cfg, opds: opds.New(store), kosync: kosync.New(store), free: freebooks.New()}
+	s := &server{db: store, lib: lib, meta: meta, cfg: cfg, opds: opds.New(store, cfg.Text), kosync: kosync.New(store, cfg.Text), free: freebooks.New()}
 	s.wireless = wireless.New(cfg.Get().LibraryUUID, func() int { return s.cfg.Get().OPDSPort })
 	mux := http.NewServeMux()
 
@@ -54,6 +54,7 @@ func New(web fs.FS, store *db.DB, lib *library.Library, meta *metadata.Client, c
 	mux.HandleFunc("GET /api/stats", s.stats)
 	mux.HandleFunc("GET /api/import/calibre", s.calibreStatus)
 	mux.HandleFunc("POST /api/import/calibre", s.startCalibreImport)
+	mux.HandleFunc("POST /api/language", s.setLanguage)
 	mux.HandleFunc("POST /api/dialog/folder", s.pickFolder)
 	mux.HandleFunc("GET /api/metadata/search", s.searchMetadata)
 	mux.HandleFunc("POST /api/books/{id}/metadata", s.applyMetadata)
@@ -543,7 +544,7 @@ func (s *server) pickFolder(w http.ResponseWriter, r *http.Request) {
 		start, _ = os.UserHomeDir()
 	}
 
-	path, err := dialog.PickFolder(r.Context(), "Selecione a pasta da biblioteca do Calibre", start)
+	path, err := dialog.PickFolder(r.Context(), s.cfg.Text("Selecione a pasta da biblioteca do Calibre", "Select the Calibre library folder"), start)
 	switch {
 	case errors.Is(err, dialog.ErrCanceled):
 		writeJSON(w, map[string]any{"canceled": true})

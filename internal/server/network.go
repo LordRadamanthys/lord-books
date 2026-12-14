@@ -131,3 +131,21 @@ func (s *server) toggleSync(w http.ResponseWriter, r *http.Request) {
 	}
 	s.networkStatus(w, r)
 }
+
+// setLanguage records the page's language for the texts shown outside it.
+func (s *server) setLanguage(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Language string `json:"language"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Language != "pt" && req.Language != "en") {
+		http.Error(w, "bad language", 400)
+		return
+	}
+	if s.cfg.Get().Language != req.Language {
+		if err := s.cfg.Update(func(d *settings.Data) { d.Language = req.Language }); err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

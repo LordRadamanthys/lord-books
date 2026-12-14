@@ -44,21 +44,25 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           unzip -q LordBooks-Mac.zip
-          "./Lord Books/Instalar.command" </dev/null
+          LB_LANG=en "./Lord Books/Instalar.command" </dev/null >saida.txt
+          grep '^Done!' saida.txt
           "$HOME/Applications/Lord Books.app/Contents/MacOS/lordbooks" &
           sleep 3
           curl -fs http://127.0.0.1:8484/ | grep -q '<title>Lord Books</title>'
-          "./Lord Books/Instalar.command" </dev/null # atualizar encerra a versão aberta
+          LB_LANG=pt "./Lord Books/Instalar.command" </dev/null >saida.txt # atualizar encerra a versão aberta
+          grep '^Pronto!' saida.txt
           if curl -fs http://127.0.0.1:8484/; then exit 1; fi
       - name: Instalar no Linux
         if: runner.os == 'Linux'
         run: |
           tar xzf LordBooks-Linux.tar.gz
-          "./Lord Books/instalar.sh"
+          LANG=en_US.UTF-8 "./Lord Books/instalar.sh" >saida.txt
+          grep '^Done!' saida.txt
           "$HOME/.local/bin/lordbooks" &
           sleep 3
           curl -fs http://127.0.0.1:8484/ | grep -q '<title>Lord Books</title>'
-          "./Lord Books/instalar.sh"
+          LANG=pt_BR.UTF-8 "./Lord Books/instalar.sh" >saida.txt
+          grep '^Pronto!' saida.txt
           if curl -fs http://127.0.0.1:8484/; then exit 1; fi
           "./Lord Books/instalar.sh" --remover
           test ! -e "$HOME/.local/share/lord-books"
@@ -71,13 +75,18 @@ jobs:
           Expand-Archive LordBooks-Windows.zip .
           $exe = "$env:LOCALAPPDATA\Programs\Lord Books\lordbooks.exe"
           $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Lord Books.lnk'
-          cmd /c '"Lord Books\Instalar.bat"'
+          $saida = cmd /c '"Lord Books\Instalar.bat"' | Out-String
+          $saida
+          if ($saida -notmatch 'Done!') { throw 'não usou o inglês' }
           if (-not (Test-Path $exe) -or -not (Test-Path $lnk)) { throw 'não instalou' }
           $p = Start-Process -PassThru $exe
           Start-Sleep 5
           $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8484/
           if ($r.Content -notmatch '<title>Lord Books</title>') { throw 'não abriu' }
-          cmd /c '"Lord Books\Instalar.bat"'
+          $env:LB_LANG = 'pt'
+          $saida = cmd /c '"Lord Books\Instalar.bat"' | Out-String
+          $saida
+          if ($saida -notmatch 'Pronto!') { throw 'não usou o português' }
           if (-not $p.HasExited) { throw 'a atualização não encerrou a versão aberta' }
           cmd /c '"Lord Books\Desinstalar.bat"'
           if ((Test-Path $exe) -or (Test-Path $lnk)) { throw 'não removeu' }

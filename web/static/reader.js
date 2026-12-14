@@ -74,7 +74,7 @@
       if (!r.ok) throw new Error(await r.text());
       info = await r.json();
     } catch (err) {
-      alert(tr("Nao foi possivel abrir o livro: {error}", { error: trServer(err.message) }));
+      alert(tr("Não foi possível abrir o livro: {error}", { error: trServer(err.message) }));
       return;
     }
     st.book = info;
@@ -98,7 +98,7 @@
       return;
     }
     if (info.format !== "epub") {
-      showMessage(tr("O leitor abre EPUB e PDF. Este livro esta em {format}.", { format: info.format.toUpperCase() }));
+      showMessage(tr("O leitor abre EPUB e PDF. Este livro está em {format}.", { format: info.format.toUpperCase() }));
       return;
     }
 
@@ -380,7 +380,7 @@
             return `<li data-n="${n}" data-spine="${si}" data-first="${first ? 1 : 0}" data-level="${Math.min(t.level, 3)}">${esc(t.label)}</li>`;
           })
           .join("")
-      : `<li>${tr("Este livro nao tem sumario.")}</li>`;
+      : `<li>${tr("Este livro não tem sumário.")}</li>`;
   }
 
   el("rd-toc-list").addEventListener("click", (e) => {

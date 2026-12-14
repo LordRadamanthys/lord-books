@@ -6,18 +6,26 @@ cd "$(dirname "$0")"
 
 APP="$HOME/Applications/Lord Books.app"
 
+# Português se ele estiver entre os idiomas do sistema; senão, inglês. LB_LANG=pt|en força um.
+LINGUA="${LB_LANG:-}"
+if [ -z "$LINGUA" ]; then
+  if defaults read -g AppleLanguages 2>/dev/null | grep -qiE '^ *"?pt\b'; then LINGUA=pt; else LINGUA=en; fi
+fi
+diz() { if [ "$LINGUA" = pt ]; then echo "$1"; else echo "$2"; fi; } # português, inglês
+
 fim() {
   local code=$?
   if [ "$code" -ne 0 ]; then
     echo
-    echo "A instalação não terminou. Copie as mensagens acima e relate em:"
+    diz "A instalação não terminou. Copie as mensagens acima e relate em:" \
+        "The installation did not finish. Copy the messages above and report them at:"
     echo "https://github.com/LordRadamanthys/lord-books/issues"
   fi
-  [ ! -t 0 ] || read -rp "Pressione Enter para fechar. " || true
+  [ ! -t 0 ] || read -rp "$(diz "Pressione Enter para fechar." "Press Enter to close.") " || true
 }
 trap fim EXIT
 
-echo "Instalando o Lord Books..."
+diz "Instalando o Lord Books..." "Installing Lord Books..."
 
 case "$(uname -m)" in
   arm64) BIN=programa/lordbooks-arm64 ;;
@@ -29,13 +37,13 @@ trap 'fim; rm -rf "$TMP"' EXIT
 
 if [ ! -f "$BIN" ]; then # rodando de dentro do código-fonte
   if [ -f ../../go.mod ] && command -v go >/dev/null; then
-    echo "Compilando a partir do código-fonte..."
+    diz "Compilando a partir do código-fonte..." "Building from source..."
     (cd ../.. && go build -o "$TMP/lordbooks" ./cmd/lordbooks)
     BIN="$TMP/lordbooks"
     ICON=../icones/LordBooks.icns
   else
-    echo "Não encontrei o programa. Baixe o arquivo LordBooks-Mac.zip, abra-o e"
-    echo "execute o instalador de dentro da pasta que aparecer."
+    diz "Não encontrei o programa. Baixe LordBooks-Mac.zip, abra-o e execute o instalador de dentro da pasta que aparecer." \
+        "The program is missing. Download LordBooks-Mac.zip, open it and run the installer from inside the folder that appears."
     exit 1
   fi
 fi
@@ -70,7 +78,11 @@ nohup "$(dirname "$0")/lordbooks" -open >"$LOG" 2>&1 &
 PID=$!
 sleep 2
 if ! kill -0 "$PID" 2>/dev/null && ! wait "$PID"; then
-  osascript -e 'display alert "O Lord Books não abriu" message "Os detalhes estão em Biblioteca/Logs/LordBooks.log, na sua pasta de usuário."'
+  if defaults read -g AppleLanguages 2>/dev/null | grep -qiE '^ *"?pt\b'; then
+    osascript -e 'display alert "O Lord Books não abriu" message "Os detalhes estão em Biblioteca/Logs/LordBooks.log, na sua pasta de usuário."'
+  else
+    osascript -e 'display alert "Lord Books did not open" message "Details are in Library/Logs/LordBooks.log, in your home folder."'
+  fi
 fi
 SH
 chmod +x "$APP/Contents/MacOS/abrir" "$APP/Contents/MacOS/lordbooks"
@@ -79,8 +91,11 @@ chmod +x "$APP/Contents/MacOS/abrir" "$APP/Contents/MacOS/lordbooks"
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 
 echo
-echo "Pronto! O Lord Books está na pasta Aplicativos do seu usuário."
-echo "Procure por \"Lord Books\" no Spotlight (Cmd + Espaço) quando quiser abrir."
-echo "Para fechar o programa, use \"Encerrar Lord Books\" no menu lateral da página."
+diz "Pronto! O Lord Books está na pasta Aplicativos do seu usuário." \
+    "Done! Lord Books is in your user's Applications folder."
+diz "Procure por \"Lord Books\" no Spotlight (Cmd + Espaço) quando quiser abrir." \
+    "Look for \"Lord Books\" in Spotlight (Cmd + Space) whenever you want to open it."
+diz "Para fechar o programa, use \"Encerrar Lord Books\" no menu lateral da página." \
+    "To quit the program, use \"Quit Lord Books\" in the page's sidebar."
 echo
 if [ -z "${LB_NAO_ABRIR:-}" ]; then open "$APP"; fi

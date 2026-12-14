@@ -27,7 +27,7 @@ func (s *server) importFreeBook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "source and id required", 400)
 		return
 	}
-	if req.Source != freebooks.Gutenberg && req.Source != freebooks.Standard {
+	if req.Source != freebooks.Gutenberg {
 		http.Error(w, "fonte desconhecida", 400)
 		return
 	}

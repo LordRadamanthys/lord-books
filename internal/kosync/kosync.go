@@ -32,6 +32,7 @@ func KeyFor(password string) string { return md5Hex(password) }
 
 type Server struct {
 	store *db.DB
+	text  func(pt, en string) string // picks the interface language
 
 	mu      sync.Mutex
 	http    *http.Server
@@ -41,7 +42,9 @@ type Server struct {
 	saveMu sync.Mutex // keeps positions in arrival order
 }
 
-func New(store *db.DB) *Server { return &Server{store: store} }
+func New(store *db.DB, text func(pt, en string) string) *Server {
+	return &Server{store: store, text: text}
+}
 
 type Last struct {
 	Title     string  `json:"title"`
@@ -153,7 +156,7 @@ func (s *Server) allowed(user, key string) bool {
 func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.allowed(r.Header.Get("x-auth-user"), r.Header.Get("x-auth-key")) {
-			fail(w, 401, errUnauthorized, "Usuário ou senha incorretos.")
+			fail(w, 401, errUnauthorized, s.text("Usuário ou senha incorretos.", "Wrong user or password."))
 			return
 		}
 		next(w, r)
@@ -167,11 +170,11 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 		Username string `json:"username"`
 		Password string `json:"password"`
 	}
-	if !decode(w, r, &req) {
+	if !s.decode(w, r, &req) {
 		return
 	}
 	if !s.allowed(req.Username, req.Password) {
-		fail(w, 402, errUserExists, "Use o usuário e a senha definidos no Lord Books.")
+		fail(w, 402, errUserExists, s.text("Use o usuário e a senha definidos no Lord Books.", "Use the user and password set in Lord Books."))
 		return
 	}
 	reply(w, 201, map[string]any{"username": req.Username})
@@ -183,7 +186,7 @@ func (s *Server) getProgress(w http.ResponseWriter, r *http.Request) {
 	p, err := s.store.GetSyncPosition(r.Context(), r.PathValue("document"))
 	if err != nil {
 		log.Printf("kosync: %v", err)
-		fail(w, 500, errInternal, "Erro interno.")
+		fail(w, 500, errInternal, s.text("Erro interno.", "Internal error."))
 		return
 	}
 	if p == nil {
@@ -206,11 +209,11 @@ func (s *Server) putProgress(w http.ResponseWriter, r *http.Request) {
 		DeviceID   string          `json:"device_id"`
 		Metadata   json.RawMessage `json:"metadata"`
 	}
-	if !decode(w, r, &req) {
+	if !s.decode(w, r, &req) {
 		return
 	}
 	if !validDocument.MatchString(req.Document) {
-		fail(w, 403, errDocument, "Campo 'document' inválido.")
+		fail(w, 403, errDocument, s.text("Campo 'document' inválido.", "Invalid 'document' field."))
 		return
 	}
 	// KOReader sends a string; a few clients send a PDF page as a bare number.
@@ -221,7 +224,7 @@ func (s *Server) putProgress(w http.ResponseWriter, r *http.Request) {
 	}
 	if progress == "" || progress == "null" || len(progress) > 4096 || req.Percentage == nil ||
 		*req.Percentage < 0 || *req.Percentage > 1.001 || req.Device == "" {
-		fail(w, 403, errFields, "Requisição inválida.")
+		fail(w, 403, errFields, s.text("Requisição inválida.", "Invalid request."))
 		return
 	}
 	var meta metadata // best effort: a shape we don't know must not block the sync
@@ -252,7 +255,7 @@ func (s *Server) putProgress(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		log.Printf("kosync: %v", err)
-		fail(w, 500, errInternal, "Erro interno.")
+		fail(w, 500, errInternal, s.text("Erro interno.", "Internal error."))
 		return
 	}
 	reply(w, 200, map[string]any{"document": pos.Document, "timestamp": pos.Timestamp})
@@ -265,9 +268,9 @@ func clip(s string) string {
 	return s
 }
 
-func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+func (s *Server) decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(v); err != nil {
-		fail(w, 403, errFields, "Requisição inválida.")
+		fail(w, 403, errFields, s.text("Requisição inválida.", "Invalid request."))
 		return false
 	}
 	return true

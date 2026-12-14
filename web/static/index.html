@@ -59,12 +59,12 @@
         <div class="swatches" role="radiogroup" aria-label="Cor de destaque">
           <button class="swatch" data-accent="teal" role="radio" aria-label="Teal" title="Teal"></button>
           <button class="swatch" data-accent="copper" role="radio" aria-label="Cobre" title="Cobre"></button>
-          <button class="swatch" data-accent="slate" role="radio" aria-label="Ardosia" title="Ardosia"></button>
+          <button class="swatch" data-accent="slate" role="radio" aria-label="Ardósia" title="Ardósia"></button>
           <button class="swatch" data-accent="ochre" role="radio" aria-label="Ocre" title="Ocre"></button>
         </div>
         <div class="search-wrap">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="search" type="search" placeholder="Buscar titulo ou autor...">
+          <input id="search" type="search" placeholder="Buscar título ou autor...">
           <button id="tag-filter-btn" class="tag-filter-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tag-filter" aria-label="Filtrar por tags" title="Filtrar por tags">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>
             <span class="tag-filter-label">Tags</span><span id="tag-filter-n" class="tag-filter-n" hidden></span>
@@ -94,7 +94,7 @@
       <div id="sidebar-scrim" class="sidebar-scrim" hidden></div>
       <aside class="sidebar" id="sidebar">
         <nav class="sidebar-nav">
-          <div class="nav-heading">Colecao</div>
+          <div class="nav-heading">Coleção</div>
           <button class="nav-item active" data-status="">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5.2l3.8-1 3.7 15.5-3.8 1z"/></svg>
             <span class="nav-label">Todos os livros</span>
@@ -137,7 +137,7 @@
           </button>
           <button id="free-open" class="nav-item">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
-            <span class="nav-label">Livros gratis</span>
+            <span class="nav-label">Livros grátis</span>
           </button>
           <button id="send-open" class="nav-item">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
@@ -149,9 +149,9 @@
           </button>
         </div>
 
-        <section class="side-card" aria-label="Conexoes sem fio">
+        <section class="side-card" aria-label="Conexões sem fio">
           <div class="side-card-head">
-            <span class="mono">Conexoes Wi-Fi</span>
+            <span class="mono">Conexões Wi-Fi</span>
             <span id="net-indicator" class="chip chip--accent" hidden>Ligado</span>
             <span id="net-off-chip" class="chip">Desligado</span>
           </div>
@@ -159,13 +159,13 @@
             <span>Calibre (sem fio)</span><span id="side-wl">desligado</span>
           </div>
           <div class="side-card-row mono">
-            <span>Catalogo OPDS</span><span id="side-opds">desligado</span>
+            <span>Catálogo OPDS</span><span id="side-opds">desligado</span>
           </div>
           <div class="side-card-row mono">
             <span>Progresso</span><span id="side-sync">desligado</span>
           </div>
           <div class="side-meter"><span id="side-meter-fill"></span></div>
-          <button id="net-open" class="side-card-link" type="button">Abrir conexoes →</button>
+          <button id="net-open" class="side-card-link" type="button">Abrir conexões →</button>
         </section>
 
         <div class="sidebar-status mono">
@@ -180,7 +180,7 @@
           <section class="home-cards" id="home-cards">
             <article class="card summary-card">
               <div class="card-kicker">Resumo da biblioteca</div>
-              <h2 class="card-heading">Sua leitura em numeros</h2>
+              <h2 class="card-heading">Sua leitura em números</h2>
               <div class="chip-row">
                 <span class="chip" id="sum-chip-size">—</span>
                 <span class="chip chip--accent" id="sum-chip-reading">—</span>
@@ -189,12 +189,12 @@
                 <div class="ring-tile">
                   <div class="ring" id="ring-read" style="--p:0"><span class="ring-value" id="ring-read-value">0%</span><span class="ring-caption mono">lidos</span></div>
                   <div class="ring-meta mono" id="ring-read-meta">0 / 0 livros</div>
-                  <div class="ring-sub">Concluidos na biblioteca</div>
+                  <div class="ring-sub">Concluídos na biblioteca</div>
                 </div>
                 <div class="ring-tile">
                   <div class="ring ring--primary" id="ring-progress" style="--p:0"><span class="ring-value" id="ring-progress-value">0%</span><span class="ring-caption mono">em andamento</span></div>
-                  <div class="ring-meta mono">Progresso medio</div>
-                  <div class="ring-sub" id="ring-progress-sub">dos livros que voce esta lendo</div>
+                  <div class="ring-meta mono">Progresso médio</div>
+                  <div class="ring-sub" id="ring-progress-sub">dos livros que você está lendo</div>
                 </div>
                 <div class="bars-tile">
                   <div class="bars-title mono">Livros por tag</div>
@@ -231,17 +231,17 @@
 
           <!-- Catalog Header -->
           <div class="catalog-header">
-            <h2 class="catalog-title">Catalogo da biblioteca</h2>
+            <h2 class="catalog-title">Catálogo da biblioteca</h2>
             <span class="catalog-count mono" id="catalog-count"></span>
             <div class="catalog-sep"></div>
             <label class="sort-wrap">
               <span class="sort-label">Ordenar</span>
               <select id="sort-select" class="sort-select">
                 <option value="added">Recentes</option>
-                <option value="title">Titulo</option>
+                <option value="title">Título</option>
                 <option value="author">Autor</option>
-                <option value="pubdate">Publicacao</option>
-                <option value="series">Serie</option>
+                <option value="pubdate">Publicação</option>
+                <option value="series">Série</option>
               </select>
             </label>
             <div class="view-toggle">
@@ -259,7 +259,7 @@
               <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
             </svg>
-            <p>Sua biblioteca esta vazia</p>
+            <p>Sua biblioteca está vazia</p>
             <p class="empty-hint" data-i18n="empty-hint">Arraste EPUBs ou PDFs para ca, ou clique em <strong>Importar</strong></p>
           </div>
 
@@ -288,7 +288,7 @@
             </label>
 
             <label class="edit-field">
-              <span>Titulo</span>
+              <span>Título</span>
               <input id="edit-title" type="text" required>
             </label>
             <label class="edit-field">
@@ -297,7 +297,7 @@
             </label>
             <div class="edit-row">
               <label class="edit-field edit-field--grow">
-                <span>Serie</span>
+                <span>Série</span>
                 <input id="edit-series" type="text" list="series-suggestions">
                 <datalist id="series-suggestions"></datalist>
               </label>
@@ -325,18 +325,18 @@
                 <span>Idioma</span>
                 <select id="edit-language">
                   <option value="">—</option>
-                  <option value="pt">Portugues</option>
-                  <option value="en">Ingles</option>
+                  <option value="pt">Português</option>
+                  <option value="en">Inglês</option>
                   <option value="es">Espanhol</option>
-                  <option value="fr">Frances</option>
-                  <option value="de">Alemao</option>
+                  <option value="fr">Francês</option>
+                  <option value="de">Alemão</option>
                   <option value="it">Italiano</option>
-                  <option value="ja">Japones</option>
+                  <option value="ja">Japonês</option>
                 </select>
               </label>
             </div>
             <label class="edit-field">
-              <span>Descricao</span>
+              <span>Descrição</span>
               <textarea id="edit-description" rows="6"></textarea>
             </label>
             <p id="edit-error" class="edit-error" hidden></p>
@@ -427,7 +427,7 @@
         </button>
       </div>
       <form id="meta-form" class="meta-form">
-        <input id="meta-query" type="search" class="meta-input meta-input--grow" placeholder="Titulo e autor">
+        <input id="meta-query" type="search" class="meta-input meta-input--grow" placeholder="Título e autor">
         <button type="submit" class="meta-search-btn">Buscar</button>
       </form>
       <div id="meta-warnings" class="meta-warnings" hidden></div>
@@ -464,7 +464,7 @@
           </button>
         </div>
         <p id="calibre-path-warn" class="calibre-path-warn" hidden></p>
-        <p class="calibre-hint calibre-hint--small">Traz titulo, autores, capa, descricao, tags, serie, editora, ISBN e idioma. Livros que ja estao na biblioteca sao pulados. So EPUB e PDF sao importados.</p>
+        <p class="calibre-hint calibre-hint--small">Traz título, autores, capa, descrição, tags, série, editora, ISBN e idioma. Livros que já estão na biblioteca são pulados. Só EPUB e PDF são importados.</p>
 
         <div id="calibre-progress" class="calibre-progress" hidden>
           <div class="calibre-bar"><div id="calibre-fill" class="calibre-fill"></div></div>
@@ -484,7 +484,7 @@
   <div id="free-modal" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="free-title">
       <div class="modal-header">
-        <span id="free-title" class="modal-title">Livros gratis (dominio publico)</span>
+        <span id="free-title" class="modal-title">Livros grátis (domínio público)</span>
         <button id="free-close" class="inspector-close" aria-label="Fechar">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
@@ -494,13 +494,13 @@
           <button type="button" class="free-source active" data-source="gutenberg" role="radio" aria-checked="true">Project Gutenberg</button>
           <button type="button" class="free-source" data-source="standard" role="radio" aria-checked="false">Standard Ebooks</button>
         </div>
-        <input id="free-query" type="search" class="meta-input meta-input--grow" placeholder="Titulo ou autor">
+        <input id="free-query" type="search" class="meta-input meta-input--grow" placeholder="Título ou autor">
         <select id="free-lang" class="sort-select free-lang" aria-label="Idioma">
           <option value="">Todos os idiomas</option>
-          <option value="pt">Portugues</option>
-          <option value="en">Ingles</option>
+          <option value="pt">Português</option>
+          <option value="en">Inglês</option>
           <option value="es">Espanhol</option>
-          <option value="fr">Frances</option>
+          <option value="fr">Francês</option>
         </select>
         <button type="submit" class="meta-search-btn">Buscar</button>
       </form>
@@ -519,19 +519,19 @@
   <div id="net-modal" class="modal-backdrop" hidden>
     <div class="modal modal--small net-modal" role="dialog" aria-modal="true" aria-labelledby="net-title">
       <div class="modal-header">
-        <span id="net-title" class="modal-title">Conexoes Wi-Fi</span>
+        <span id="net-title" class="modal-title">Conexões Wi-Fi</span>
         <button id="net-close" class="inspector-close" aria-label="Fechar">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="calibre-body net-body">
-        <p class="calibre-hint calibre-hint--small net-intro">Ligue so quando for usar. Enquanto estiver ligado, aparelhos na mesma rede Wi-Fi conseguem se conectar ao Lord Books.</p>
+        <p class="calibre-hint calibre-hint--small net-intro">Ligue só quando for usar. Enquanto estiver ligado, aparelhos na mesma rede Wi-Fi conseguem se conectar ao Lord Books.</p>
 
         <section class="net-card">
           <div class="net-card-head">
             <div>
-              <h3 class="net-card-title">Conexao sem fio (Calibre)</h3>
-              <p class="net-card-sub">Para Xteink (Calibre Transfer), KOReader e outros que se conectam ao Calibre. Voce envia os livros daqui.</p>
+              <h3 class="net-card-title">Conexão sem fio (Calibre)</h3>
+              <p class="net-card-sub">Para Xteink (Calibre Transfer), KOReader e outros que se conectam ao Calibre. Você envia os livros daqui.</p>
             </div>
             <button id="wl-toggle" class="net-toggle" type="button" aria-pressed="false">Ligar</button>
           </div>
@@ -539,15 +539,15 @@
           <ol id="wl-steps" class="net-steps" hidden>
             <li>Conecte o aparelho na mesma rede Wi-Fi deste computador.</li>
             <li data-i18n="wl-step-open">No Xteink, abra <strong>Calibre Transfer</strong> (no KOReader: <em>Calibre &rsaquo; Conectar</em>).</li>
-            <li data-i18n="wl-step-address">Se o aparelho pedir o endereco, use <code id="wl-address"></code>.</li>
+            <li data-i18n="wl-step-address">Se o aparelho pedir o endereço, use <code id="wl-address"></code>.</li>
           </ol>
         </section>
 
         <section class="net-card">
           <div class="net-card-head">
             <div>
-              <h3 class="net-card-title">Catalogo OPDS</h3>
-              <p class="net-card-sub">Para Boox, KOReader, Moon+ Reader e outros leitores com OPDS. Voce escolhe e baixa os livros no proprio aparelho.</p>
+              <h3 class="net-card-title">Catálogo OPDS</h3>
+              <p class="net-card-sub">Para Boox, KOReader, Moon+ Reader e outros leitores com OPDS. Você escolhe e baixa os livros no próprio aparelho.</p>
             </div>
             <button id="opds-toggle" class="net-toggle" type="button" aria-pressed="false">Ligar</button>
           </div>
@@ -558,7 +558,7 @@
               <input id="opds-port" type="number" min="1024" max="65535">
             </label>
             <label class="edit-field net-password">
-              <span data-i18n="opds-password">Senha <em>opcional, vale para o catalogo</em></span>
+              <span data-i18n="opds-password">Senha <em>opcional, vale para o catálogo</em></span>
               <input id="opds-password" type="password" autocomplete="new-password" placeholder="sem senha">
             </label>
           </div>
@@ -568,7 +568,7 @@
           <div class="net-card-head">
             <div>
               <h3 class="net-card-title">Progresso de leitura (KOReader)</h3>
-              <p class="net-card-sub">O aparelho envia onde voce parou e o livro aparece atualizado aqui. Para KOReader e Xteink com CrossPoint.</p>
+              <p class="net-card-sub">O aparelho envia onde você parou e o livro aparece atualizado aqui. Para KOReader e Xteink com CrossPoint.</p>
             </div>
             <button id="sync-toggle" class="net-toggle" type="button" aria-pressed="false">Ligar</button>
           </div>
@@ -579,7 +579,7 @@
               <input id="sync-port" type="number" min="1024" max="65535">
             </label>
             <label class="edit-field net-password">
-              <span>Usuario</span>
+              <span>Usuário</span>
               <input id="sync-user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
             </label>
             <label class="edit-field net-password">
@@ -589,15 +589,15 @@
           </div>
           <details class="net-help">
             <summary>Como configurar o aparelho</summary>
-            <p data-i18n="sync-help-koreader"><strong>KOReader</strong> (com um livro aberto): <em>Ferramentas &rsaquo; Progress sync</em>. Em <em>Custom sync server</em>, digite o endereco acima, com <strong>http://</strong>. Depois faca login com este usuario e senha.</p>
-            <p data-i18n="sync-help-crosspoint"><strong>Xteink com CrossPoint</strong>: <em>Settings &rsaquo; Connectivity &rsaquo; CrossPoint Sync</em>. Preencha usuario, senha e <em>Sync Server URL</em>; em <em>Server Type</em> escolha <strong>KoSync</strong> e em <em>Document Matching</em>, <strong>Binary</strong>. Por fim, <em>Authenticate</em>.</p>
+            <p data-i18n="sync-help-koreader"><strong>KOReader</strong> (com um livro aberto): <em>Ferramentas &rsaquo; Progress sync</em>. Em <em>Custom sync server</em>, digite o endereço acima, com <strong>http://</strong>. Depois faca login com este usuário e senha.</p>
+            <p data-i18n="sync-help-crosspoint"><strong>Xteink com CrossPoint</strong>: <em>Settings &rsaquo; Connectivity &rsaquo; CrossPoint Sync</em>. Preencha usuário, senha e <em>Sync Server URL</em>; em <em>Server Type</em> escolha <strong>KoSync</strong> e em <em>Document Matching</em>, <strong>Binary</strong>. Por fim, <em>Authenticate</em>.</p>
             <p data-i18n="sync-help-binary">Use <strong>Binary</strong> em todos os aparelhos para um continuar de onde o outro parou.</p>
           </details>
         </section>
         <p id="net-error" class="edit-error" hidden></p>
       </div>
       <div class="modal-footer">
-        <span class="meta-status net-firewall">Se o aparelho nao encontrar o computador, permita o Lord Books no firewall do sistema.</span>
+        <span class="meta-status net-firewall">Se o aparelho não encontrar o computador, permita o Lord Books no firewall do sistema.</span>
         <button id="net-done" class="action-btn">Fechar</button>
       </div>
     </div>
@@ -643,11 +643,11 @@
             </div>
             <label class="send-force">
               <input id="send-force" type="checkbox">
-              Enviar mesmo se ja houver uma copia com o mesmo titulo e autor
+              Enviar mesmo se já houver uma cópia com o mesmo título e autor
             </label>
             <p id="send-formats" class="send-note"></p>
             <p id="send-profile-note" class="send-note send-note--warn" hidden></p>
-            <button id="send-eject" class="action-btn" type="button">Ejetar com seguranca</button>
+            <button id="send-eject" class="action-btn" type="button">Ejetar com segurança</button>
           </div>
         </div>
         <div class="send-books">
@@ -672,7 +672,7 @@
             </div>
             <div id="device-books-summary" class="device-books-summary"></div>
             <div class="device-actions">
-              <button id="device-select-only" class="action-btn" type="button" title="Seleciona os livros que nao estao na biblioteca">Selecionar so no dispositivo</button>
+              <button id="device-select-only" class="action-btn" type="button" title="Seleciona os livros que não estão na biblioteca">Selecionar só no dispositivo</button>
               <button id="device-select-none" class="action-btn" type="button">Nenhum</button>
               <span class="device-actions-spacer"></span>
               <button id="device-import" class="action-btn" type="button" disabled>Trazer para a biblioteca</button>
@@ -702,10 +702,10 @@
         <span id="rd-chapter" class="rd-chapter"></span>
       </div>
       <div class="rd-tools">
-        <button id="rd-toc-btn" class="rd-btn" type="button" aria-label="Sumario" title="Sumario">
+        <button id="rd-toc-btn" class="rd-btn" type="button" aria-label="Sumário" title="Sumário">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
         </button>
-        <button id="rd-aa-btn" class="rd-btn rd-aa" type="button" aria-label="Aparencia" title="Aparencia">Aa</button>
+        <button id="rd-aa-btn" class="rd-btn rd-aa" type="button" aria-label="Aparência" title="Aparência">Aa</button>
         <button id="rd-fs-btn" class="rd-btn" type="button" aria-label="Tela inteira" title="Tela inteira (F)">
           <svg id="rd-fs-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg>
         </button>
@@ -713,13 +713,13 @@
     </header>
 
     <div id="rd-stage" class="reader-stage">
-      <button id="rd-prev" class="rd-turn rd-turn--prev" type="button" aria-label="Pagina anterior">
+      <button id="rd-prev" class="rd-turn rd-turn--prev" type="button" aria-label="Página anterior">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div id="rd-page" class="reader-page">
-        <iframe id="rd-frame" class="rd-frame" sandbox="allow-same-origin" title="Conteudo do livro"></iframe>
+        <iframe id="rd-frame" class="rd-frame" sandbox="allow-same-origin" title="Conteúdo do livro"></iframe>
       </div>
-      <button id="rd-next" class="rd-turn rd-turn--next" type="button" aria-label="Proxima pagina">
+      <button id="rd-next" class="rd-turn rd-turn--next" type="button" aria-label="Próxima página">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18l6-6-6-6"/></svg>
       </button>
       <iframe id="rd-pdf" class="rd-pdf" title="PDF" hidden></iframe>
@@ -728,14 +728,14 @@
 
     <footer class="reader-bar reader-bottom">
       <span id="rd-pageinfo" class="rd-pageinfo"></span>
-      <input id="rd-scrub" class="rd-scrub" type="range" min="0" max="1000" value="0" aria-label="Posicao no livro">
+      <input id="rd-scrub" class="rd-scrub" type="range" min="0" max="1000" value="0" aria-label="Posição no livro">
       <span id="rd-percent" class="rd-percent"></span>
     </footer>
 
     <aside id="rd-toc" class="rd-panel" hidden>
       <div class="rd-panel-head">
-        <span>Sumario</span>
-        <button id="rd-toc-close" class="rd-btn" type="button" aria-label="Fechar sumario">
+        <span>Sumário</span>
+        <button id="rd-toc-close" class="rd-btn" type="button" aria-label="Fechar sumário">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -750,13 +750,13 @@
       </div>
       <div class="rd-pop-row rd-themes" role="radiogroup" aria-label="Tema">
         <button class="rd-theme" data-theme="white" type="button" aria-label="Branco" title="Branco"></button>
-        <button class="rd-theme" data-theme="sepia" type="button" aria-label="Sepia" title="Sepia"></button>
+        <button class="rd-theme" data-theme="sepia" type="button" aria-label="Sépia" title="Sépia"></button>
         <button class="rd-theme" data-theme="gray" type="button" aria-label="Cinza" title="Cinza"></button>
         <button class="rd-theme" data-theme="night" type="button" aria-label="Noite" title="Noite"></button>
       </div>
       <div class="rd-pop-label">Fonte</div>
       <div id="rd-fonts" class="rd-fonts"></div>
-      <div class="rd-pop-label">Espacamento</div>
+      <div class="rd-pop-label">Espaçamento</div>
       <div class="rd-seg" data-setting="spacing">
         <button type="button" data-value="tight">Compacto</button>
         <button type="button" data-value="normal">Normal</button>
@@ -768,9 +768,9 @@
         <button type="button" data-value="normal">Normais</button>
         <button type="button" data-value="wide">Largas</button>
       </div>
-      <div class="rd-pop-label">Paginas</div>
+      <div class="rd-pop-label">Páginas</div>
       <div class="rd-seg" data-setting="layout">
-        <button type="button" data-value="auto">Automatico</button>
+        <button type="button" data-value="auto">Automático</button>
         <button type="button" data-value="single">Uma</button>
         <button type="button" data-value="double">Duas</button>
       </div>

@@ -1,5 +1,6 @@
-// Package freebooks searches and downloads public-domain e-books from Project
-// Gutenberg (through the Gutendex catalog API) and Standard Ebooks.
+// Package freebooks searches public-domain e-books on Project Gutenberg (through the
+// Gutendex catalog API) and Standard Ebooks. Only Gutenberg books are downloaded here:
+// Standard Ebooks asks for downloads to happen on its own pages, so those are linked.
 package freebooks
 
 import (
@@ -82,23 +83,73 @@ func (c *Client) Search(ctx context.Context, source, query, lang string) ([]Resu
 	return nil, fmt.Errorf("fonte desconhecida: %q", source)
 }
 
-const searchTimeout = 20 * time.Second
+const (
+	searchTimeout = 20 * time.Second
+	// How long Gutendex gets before the official site is asked too.
+	fallbackAfter = 4 * time.Second
+)
 
 // searchGutenberg uses Gutendex (richer data: languages, popularity) and falls back to
 // Gutenberg's own OPDS search when Gutendex is slow or down.
 func (c *Client) searchGutenberg(ctx context.Context, query, lang string) ([]Result, error) {
-	res, err := c.searchGutendex(ctx, query, lang)
-	if err == nil {
-		return res, nil
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	official := query
+	if lang != "" {
+		official += " l." + lang // the official search's own language filter
 	}
-	res, err2 := c.searchGutenbergOPDS(ctx, query)
-	if err2 == nil {
+	res, err, err2 := firstAnswer(fallbackAfter,
+		func() ([]Result, error) { return c.searchGutendex(ctx, query, lang) },
+		func() ([]Result, error) { return c.searchGutenbergOPDS(ctx, official) })
+	if err == nil || err2 == nil {
 		return res, nil
 	}
 	if errors.Is(err, context.DeadlineExceeded) || strings.Contains(err.Error(), "Timeout") {
 		err = errors.New("o catálogo demorou demais para responder")
 	}
 	return nil, fmt.Errorf("busca no Gutenberg indisponível agora (%v; site oficial: %v). Tente de novo em alguns minutos", err, err2)
+}
+
+// firstAnswer runs main and, if it fails or takes longer than wait, backup as well. It
+// returns the first success, or both errors.
+func firstAnswer(wait time.Duration, main, backup func() ([]Result, error)) (res []Result, mainErr, backupErr error) {
+	type answer struct {
+		res []Result
+		err error
+	}
+	run := func(f func() ([]Result, error)) chan answer {
+		ch := make(chan answer, 1)
+		go func() { r, err := f(); ch <- answer{r, err} }()
+		return ch
+	}
+	mainCh := run(main)
+	select {
+	case a := <-mainCh:
+		if a.err == nil {
+			return a.res, nil, nil
+		}
+		b, err := backup()
+		return b, a.err, err
+	case <-time.After(wait):
+	}
+	backupCh := run(backup)
+	pending := errors.New("sem resposta")
+	mainErr, backupErr = pending, pending
+	for range 2 {
+		select {
+		case a := <-mainCh:
+			if a.err == nil {
+				return a.res, nil, pending
+			}
+			mainErr = a.err
+		case b := <-backupCh:
+			if b.err == nil {
+				return b.res, pending, nil
+			}
+			backupErr = b.err
+		}
+	}
+	return nil, mainErr, backupErr
 }
 
 func (c *Client) searchGutendex(ctx context.Context, query, lang string) ([]Result, error) {
@@ -213,8 +264,6 @@ var (
 	seItem   = regexp.MustCompile(`(?s)<li typeof="schema:Book" about="(/ebooks/[^"]+)">(.*?)</li>`)
 	seTitle  = regexp.MustCompile(`(?s)<a href="[^"]*" property="schema:url"><span property="schema:name">([^<]+)</span>`)
 	seAuthor = regexp.MustCompile(`(?s)property="schema:author"[^>]*>.*?<span property="schema:name">([^<]+)</span>`)
-	seImage  = regexp.MustCompile(`<img src="([^"]+)"[^>]*property="schema:image"`)
-	seEpub   = regexp.MustCompile(`href="(/ebooks/[^"]+/downloads/[^"]+\.epub)"`)
 	safeSE   = regexp.MustCompile(`^/ebooks/[a-z0-9_\-]+(/[a-z0-9_\-]+){1,3}$`)
 )
 
@@ -231,6 +280,7 @@ func (c *Client) searchStandard(ctx context.Context, query string) ([]Result, er
 	if err != nil {
 		return nil, err
 	}
+	// No covers: their site does not serve images to other pages, so the title is shown.
 	out := []Result{}
 	for _, m := range seItem.FindAllStringSubmatch(string(page), -1) {
 		path, body := m[1], m[2]
@@ -243,9 +293,6 @@ func (c *Client) searchStandard(ctx context.Context, query string) ([]Result, er
 		}
 		for _, a := range seAuthor.FindAllStringSubmatch(body, -1) {
 			r.Authors = append(r.Authors, html.UnescapeString(a[1]))
-		}
-		if img := seImage.FindStringSubmatch(body); img != nil {
-			r.CoverURL = "https://standardebooks.org" + html.UnescapeString(img[1])
 		}
 		if r.Title != "" {
 			out = append(out, r)
@@ -271,34 +318,6 @@ func (c *Client) Download(ctx context.Context, source, id string) (string, strin
 			fmt.Sprintf("https://gutenberg.pglaf.org/cache/epub/%d/pg%d-images-3.epub", n, n),
 		}
 		name = fmt.Sprintf("gutenberg-%d.epub", n)
-	case Standard:
-		if !safeSE.MatchString(id) {
-			return "", "", errors.New("livro inválido")
-		}
-		resp, err := c.get(ctx, "https://standardebooks.org"+id)
-		if err != nil {
-			return "", "", err
-		}
-		page, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-		resp.Body.Close()
-		if err != nil {
-			return "", "", err
-		}
-		for _, m := range seEpub.FindAllStringSubmatch(string(page), -1) {
-			href := m[1]
-			// The plain EPUB, not the Kobo or "advanced" (EPUB3-only) variants.
-			if strings.HasSuffix(href, ".kepub.epub") || strings.HasSuffix(href, "_advanced.epub") {
-				continue
-			}
-			if strings.HasPrefix(href, id+"/downloads/") {
-				urls = []string{"https://standardebooks.org" + href + "?source=download"}
-				name = href[strings.LastIndex(href, "/")+1:]
-				break
-			}
-		}
-		if len(urls) == 0 {
-			return "", "", errors.New("não achei o EPUB na página do livro")
-		}
 	default:
 		return "", "", fmt.Errorf("fonte desconhecida: %q", source)
 	}

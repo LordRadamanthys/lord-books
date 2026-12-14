@@ -42,6 +42,7 @@ var mimeTypes = map[string]string{
 // Server runs the catalog on demand.
 type Server struct {
 	store *db.DB
+	text  func(pt, en string) string // picks the interface language
 
 	mu       sync.Mutex
 	http     *http.Server
@@ -49,7 +50,9 @@ type Server struct {
 	password string
 }
 
-func New(store *db.DB) *Server { return &Server{store: store} }
+func New(store *db.DB, text func(pt, en string) string) *Server {
+	return &Server{store: store, text: text}
+}
 
 type Status struct {
 	Running   bool     `json:"running"`
@@ -159,7 +162,7 @@ func (s *Server) auth(next http.Handler) http.Handler {
 			_, got, ok := r.BasicAuth()
 			if !ok || subtle.ConstantTimeCompare([]byte(got), []byte(pw)) != 1 {
 				w.Header().Set("WWW-Authenticate", `Basic realm="Lord Books", charset="UTF-8"`)
-				http.Error(w, "senha necessária", http.StatusUnauthorized)
+				http.Error(w, s.text("senha necessária", "password required"), http.StatusUnauthorized)
 				return
 			}
 		}
@@ -266,11 +269,11 @@ func (s *Server) root(w http.ResponseWriter, r *http.Request) {
 	f := newFeed("root", catalogName, "/opds", navType)
 	stats, _ := s.store.Stats(r.Context())
 	f.Entries = []entry{
-		navEntry("recent", "Recentes", fmt.Sprintf("%d livros, os adicionados por último primeiro", stats.Total), "/opds/books?sort=added"),
-		navEntry("title", "Por título", "Todos os livros em ordem alfabética", "/opds/books?sort=title"),
-		navEntry("authors", "Autores", "Livros agrupados por autor", "/opds/authors"),
-		navEntry("series", "Séries", "Livros agrupados por série", "/opds/series"),
-		navEntry("tags", "Tags", "Livros agrupados por tag", "/opds/tags"),
+		navEntry("recent", s.text("Recentes", "Recent"), fmt.Sprintf(s.text("Livros: %d, os adicionados por último primeiro", "Books: %d, latest additions first"), stats.Total), "/opds/books?sort=added"),
+		navEntry("title", s.text("Por título", "By title"), s.text("Todos os livros em ordem alfabética", "All books in alphabetical order"), "/opds/books?sort=title"),
+		navEntry("authors", s.text("Autores", "Authors"), s.text("Livros agrupados por autor", "Books grouped by author"), "/opds/authors"),
+		navEntry("series", s.text("Séries", "Series"), s.text("Livros agrupados por série", "Books grouped by series"), "/opds/series"),
+		navEntry("tags", "Tags", s.text("Livros agrupados por tag", "Books grouped by tag"), "/opds/tags"),
 	}
 	for i := range f.Entries[2:] {
 		f.Entries[2+i].Links[0].Type = navType
@@ -280,9 +283,9 @@ func (s *Server) root(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) allBooks(w http.ResponseWriter, r *http.Request) {
 	sort := r.URL.Query().Get("sort")
-	title := "Recentes"
+	title := s.text("Recentes", "Recent")
 	if sort == "title" {
-		title = "Por título"
+		title = s.text("Por título", "By title")
 	} else {
 		sort = "added"
 	}
@@ -291,14 +294,14 @@ func (s *Server) allBooks(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	s.bookFeed(w, r, "search", "Busca: "+q, db.ListFilter{Query: q, Sort: "title"})
+	s.bookFeed(w, r, "search", s.text("Busca: ", "Search: ")+q, db.ListFilter{Query: q, Sort: "title"})
 }
 
 func (s *Server) openSearch(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/opensearchdescription+xml;charset=utf-8")
 	fmt.Fprint(w, xml.Header+`<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
   <ShortName>Lord Books</ShortName>
-  <Description>Buscar livros por título ou autor</Description>
+  <Description>`+s.text("Buscar livros por título ou autor", "Search books by title or author")+`</Description>
   <InputEncoding>UTF-8</InputEncoding>
   <OutputEncoding>UTF-8</OutputEncoding>
   <Url type="`+acqType+`" template="/opds/search?q={searchTerms}"/>
@@ -327,7 +330,7 @@ func (s *Server) nameOf(r *http.Request, kind string, id int) string {
 		list, _ := s.store.ListAuthors(r.Context())
 		names = map[int]string{}
 		for _, a := range list {
-			names[a.ID] = a.Name
+			names[a.ID] = s.authorName(a.Name)
 		}
 	case "series":
 		list, _ := s.store.ListSeries(r.Context())
@@ -354,9 +357,9 @@ func (s *Server) authors(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	f := newFeed("authors", "Autores", "/opds/authors", navType)
+	f := newFeed("authors", s.text("Autores", "Authors"), "/opds/authors", navType)
 	for _, a := range list {
-		f.Entries = append(f.Entries, navEntry(fmt.Sprintf("author-%d", a.ID), a.Name, "", fmt.Sprintf("/opds/authors/%d", a.ID)))
+		f.Entries = append(f.Entries, navEntry(fmt.Sprintf("author-%d", a.ID), s.authorName(a.Name), "", fmt.Sprintf("/opds/authors/%d", a.ID)))
 	}
 	writeFeed(w, f, navType)
 }
@@ -367,7 +370,7 @@ func (s *Server) series(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	f := newFeed("series", "Séries", "/opds/series", navType)
+	f := newFeed("series", s.text("Séries", "Series"), "/opds/series", navType)
 	for _, a := range list {
 		f.Entries = append(f.Entries, navEntry(fmt.Sprintf("series-%d", a.ID), a.Name, "", fmt.Sprintf("/opds/series/%d", a.ID)))
 	}
@@ -386,7 +389,7 @@ func (s *Server) tags(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		f.Entries = append(f.Entries, navEntry(fmt.Sprintf("tag-%d", t.ID), t.Name,
-			fmt.Sprintf("%d livro(s)", t.Count), fmt.Sprintf("/opds/tags/%d", t.ID)))
+			fmt.Sprintf(s.text("Livros: %d", "Books: %d"), t.Count), fmt.Sprintf("/opds/tags/%d", t.ID)))
 	}
 	writeFeed(w, f, navType)
 }
@@ -419,12 +422,20 @@ func (s *Server) bookFeed(w http.ResponseWriter, r *http.Request, id, title stri
 		f.Links = append(f.Links, link{Rel: "next", Href: pageURL(page + 1), Type: acqType})
 	}
 	for _, b := range books {
-		f.Entries = append(f.Entries, bookEntry(b))
+		f.Entries = append(f.Entries, s.bookEntry(b))
 	}
 	writeFeed(w, f, acqType)
 }
 
-func bookEntry(b db.Book) entry {
+// authorName shows books without an author, stored as "Desconhecido", in the right language.
+func (s *Server) authorName(name string) string {
+	if name == "Desconhecido" {
+		return s.text(name, "Unknown")
+	}
+	return name
+}
+
+func (s *Server) bookEntry(b db.Book) entry {
 	e := entry{
 		Title:     b.Title,
 		ID:        fmt.Sprintf("urn:lordbooks:book:%d", b.ID),
@@ -440,14 +451,14 @@ func bookEntry(b db.Book) entry {
 		e.Identifier = "urn:isbn:" + b.ISBN
 	}
 	for _, a := range b.Authors {
-		e.Authors = append(e.Authors, person{Name: a})
+		e.Authors = append(e.Authors, person{Name: s.authorName(a)})
 	}
 	for _, t := range b.Tags {
 		e.Categories = append(e.Categories, category{Term: t, Label: t})
 	}
 	summary := plainText(b.Description)
 	if b.SeriesName != "" {
-		summary = strings.TrimSpace(fmt.Sprintf("Série: %s #%g\n\n%s", b.SeriesName, b.SeriesIndex, summary))
+		summary = strings.TrimSpace(fmt.Sprintf("%s: %s #%g\n\n%s", s.text("Série", "Series"), b.SeriesName, b.SeriesIndex, summary))
 	}
 	if summary != "" {
 		e.Summary = &text{Type: "text", Value: summary}

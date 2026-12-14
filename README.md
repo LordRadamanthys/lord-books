@@ -69,7 +69,7 @@ AZW3 ao enviar livros para um Kindle.
 ## Primeiros passos
 
 1. **Adicione livros.** Arraste EPUBs ou PDFs para a janela ou clique em **+ Importar livro**. Sem
-   nenhum à mão? Abra **Livros gratis** e baixe um clássico.
+   nenhum à mão? Abra **Livros grátis** e baixe um clássico.
 2. **Leia.** Dê dois cliques em um livro, ou clique em **Ler** no painel de detalhes.
 3. **Leve para o e-reader.** Conecte o aparelho pelo cabo e clique em **Sincronizar aparelho**, ou
    ligue uma das **Conexões Wi-Fi**.
@@ -135,8 +135,8 @@ AZW3 ao enviar livros para um Kindle.
 Busque livros em domínio público no **Project Gutenberg**, com filtro de idioma, e adicione à
 biblioteca com um clique. Eles estão em domínio público nos Estados Unidos; confira as regras do seu país.
 
-> A busca no **Standard Ebooks** funciona, mas baixar por dentro do app está falhando no momento,
-> porque o site mudou a página de download. Baixe o EPUB no site deles e importe o arquivo.
+Também dá para buscar no **Standard Ebooks**, com clássicos em inglês bem diagramados. O download é feito no
+site deles: o botão abre a página do livro, e depois você importa o arquivo.
 
 ### Importar do Calibre
 
@@ -167,7 +167,8 @@ estar na mesma rede.
 | **Catálogo OPDS** | Você navega e baixa pelo próprio aparelho. Para Boox, KOReader, Moon+ Reader e outros. Aceita senha | 8080 |
 | **Progresso de leitura** | O KOReader ou o CrossPoint envia onde você parou | 8081 |
 
-O endereço para digitar no aparelho aparece na janela. Use `http://`, sem "s".
+O endereço para digitar no aparelho aparece na janela. Use `http://`, sem "s". Os menus do catálogo OPDS
+no aparelho usam o idioma escolhido na página.
 
 ### Progresso de leitura sincronizado
 
@@ -191,8 +192,8 @@ A porcentagem, a posição e o status do livro são atualizados de duas formas:
 | **Boox e outros Android** | Não: usam MTP e não aparecem como disco | OPDS | Com KOReader |
 | **Cartão SD ou pen drive** | Sim (EPUB, PDF) | — | — |
 
-**O que já foi confirmado em aparelho de verdade:** o catálogo OPDS e a leitura de progresso por USB, em
-um Xteink. O restante passa em testes no computador, mas ainda precisa ser confirmado em cada aparelho. Se testar em um deles,
+**O que já foi confirmado em aparelho de verdade:** o envio de livros e a leitura de progresso por USB
+e o catálogo OPDS, em um Xteink. O restante passa em testes no computador, mas ainda precisa ser confirmado em cada aparelho. Se testar em um deles,
 [conte como foi](https://github.com/LordRadamanthys/lord-books/issues).
 
 ## Onde ficam seus dados
@@ -263,8 +264,12 @@ node web/i18n_check.js   # confere se todo texto da interface tem tradução
 Relatos de erro e sugestões são bem-vindos nas
 [issues](https://github.com/LordRadamanthys/lord-books/issues).
 
+## Licença
+
+[MIT](LICENSE): pode usar, modificar e distribuir, mantendo o aviso de autoria.
+
 ---
 
 <sub>As imagens são gravações do próprio app, com uma biblioteca de demonstração de livros do Project
-Gutenberg. O Xteink que aparece é simulado por um cartão de teste, o cursor foi acrescentado à gravação
-e o endereço de rede foi ocultado.</sub>
+Gutenberg. O Xteink que aparece é simulado por um cartão de teste, o cursor foi acrescentado à gravação,
+as esperas da rede foram encurtadas e o endereço de rede foi ocultado.</sub>
